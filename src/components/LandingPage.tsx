@@ -1,0 +1,625 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { useApp } from "@/context/AppContext";
+import { authClient } from "@/lib/auth-client";
+import { 
+  Sparkles, 
+  Mail, 
+  BookOpen, 
+  ChevronRight, 
+  Check, 
+  Play, 
+  LayoutGrid, 
+  Cpu,
+  Fingerprint,
+  TrendingUp,
+  Newspaper
+} from "lucide-react";
+
+interface MockArticle {
+  id: string;
+  title: string;
+  feed: string;
+  time: string;
+  content: string;
+  summary: string;
+  tags: string[];
+}
+
+const MOCK_ARTICLES: MockArticle[] = [
+  {
+    id: "1",
+    feed: "The Slow Web Journal",
+    title: "Quiet Interfaces: The Design of Focus",
+    time: "2h ago",
+    content: "Modern software design is obsessed with engagement loops, badges, and push notifications. But what about focus? A quiet interface doesn't scream for your attention; it stands back, offering structured margins, readable typography, and silent spaces. When we design for readers, we must design for comprehension first, not distraction.",
+    summary: "Quiet interfaces prioritize user focus and reading comprehension over modern engagement metrics and notification badges.",
+    tags: ["Design", "Productivity", "Minimalism"]
+  },
+  {
+    id: "2",
+    feed: "Engineering Ledger",
+    title: "Under the Hood: Next.js 16 compile times",
+    time: "5h ago",
+    content: "The latest release of Next.js introduces a brand new Turbopack engine compiled in Rust, cutting HMR times by over 40%. Additionally, React 19's server components standard eliminates the need for redundant hydration layers, creating smaller initial payloads and preventing layout flashes during rendering.",
+    summary: "Next.js 16 leverages a Rust-based Turbopack engine and React 19 server components to optimize compiler speeds and minimize bundle sizes.",
+    tags: ["NextJS", "React", "Rust"]
+  },
+  {
+    id: "3",
+    feed: "Chronicle Digests",
+    title: "Why RSS is experiencing a massive rebirth",
+    time: "1d ago",
+    content: "Algorithmic social timelines have left readers feeling exhausted. The curated chronologies of RSS feeds and email newsletters are reclaiming their role. A feed reader is a personal choice: you choose the sources, you manage the filters, and you read without an algorithm deciding what is important to you.",
+    summary: "As algorithmic timelines induce user exhaustion, chronological RSS feeds and email newsletters are making a comeback as self-curated reading spaces.",
+    tags: ["RSS", "Newsletters", "IndieWeb"]
+  }
+];
+
+export function LandingPage() {
+  const { setGuestMode, showToast } = useApp();
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  // Tabbed playground controls
+  const [activeTab, setActiveTab] = useState<"reader" | "newsletters" | "ai">("reader");
+  
+  // Interactive demo states
+  const [selectedDemoId, setSelectedDemoId] = useState("1");
+  const [demoFontSize, setDemoFontSize] = useState<"sm" | "md" | "lg">("md");
+  const [demoTheme, setDemoTheme] = useState<"dark" | "light">("light");
+  
+  // AI summary simulation
+  const [aiTyping, setAiTyping] = useState(false);
+  const [aiResultText, setAiResultText] = useState("");
+  const [aiRunning, setAiRunning] = useState(false);
+
+  const selectedDemoArticle = MOCK_ARTICLES.find(a => a.id === selectedDemoId) || MOCK_ARTICLES[0];
+
+  // Dynamic Scrollbar control
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    
+    const htmlEl = window.document.documentElement;
+    const bodyEl = window.document.body;
+
+    htmlEl.style.overflowY = "auto";
+    htmlEl.style.overflowX = "hidden";
+    bodyEl.style.overflowY = "auto";
+    bodyEl.style.overflowX = "hidden";
+
+    return () => {
+      htmlEl.style.overflow = "hidden";
+      bodyEl.style.overflow = "hidden";
+    };
+  }, []);
+
+  const handleSimulateAI = () => {
+    if (aiRunning) return;
+    setAiRunning(true);
+    setAiTyping(true);
+    setAiResultText("");
+    let index = 0;
+    const targetText = selectedDemoArticle.summary;
+
+    const interval = setInterval(() => {
+      if (index < targetText.length) {
+        setAiResultText((prev) => prev + targetText.charAt(index));
+        index++;
+      } else {
+        setAiTyping(false);
+        clearInterval(interval);
+      }
+    }, 15);
+  };
+
+  useEffect(() => {
+    setAiRunning(false);
+    setAiTyping(false);
+    setAiResultText("");
+  }, [selectedDemoId]);
+
+  const handleAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    try {
+      if (authMode === "signup") {
+        const { error: signUpError } = await authClient.signUp.email({
+          email,
+          password,
+          name,
+          callbackURL: window.location.origin,
+        });
+        if (signUpError) throw new Error(signUpError.message || "Failed to sign up");
+      } else {
+        const { error: signInError } = await authClient.signIn.email({
+          email,
+          password,
+          callbackURL: window.location.origin,
+        });
+        if (signInError) throw new Error(signInError.message || "Failed to sign in");
+      }
+      
+      window.location.reload();
+    } catch (err: any) {
+      setError(err.message || "Authentication failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const formattedDate = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  }).format(new Date());
+
+  return (
+    <div className="flex flex-col min-h-screen bg-bg-primary text-text-primary relative overflow-x-hidden transition-colors duration-300">
+      
+      {/* Newspaper Top Bar Header */}
+      <header className="border-b border-border bg-bg-secondary/40 backdrop-blur-xs w-full relative z-20">
+        <div className="max-w-6xl mx-auto px-6 md:px-8 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Newspaper className="w-5 h-5 text-accent" />
+            <span className="text-xs uppercase tracking-widest font-bold">FRONTPAGE LITERATURE</span>
+          </div>
+          <div className="flex items-center gap-6">
+            <button
+              onClick={() => {
+                setAuthMode("signin");
+                setShowAuthModal(true);
+              }}
+              className="text-xs uppercase tracking-wider font-bold hover:text-accent transition-colors"
+            >
+              Sign In
+            </button>
+            <button
+              onClick={() => {
+                setAuthMode("signup");
+                setShowAuthModal(true);
+              }}
+              className="px-4 py-2 text-xs uppercase tracking-wider font-bold border border-text-primary hover:bg-text-primary hover:text-bg-primary transition-all active:scale-[0.98]"
+            >
+              New Subscription
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Newspaper Layout */}
+      <main className="max-w-6xl mx-auto w-full px-6 md:px-8 py-10 flex flex-col gap-8 relative z-10">
+        
+        {/* Print Masthead Block */}
+        <div className="border-t-4 border-b-4 border-text-primary border-double py-6 text-center select-none">
+          <div className="flex justify-between items-center text-[10px] uppercase font-bold tracking-wider text-text-secondary px-2">
+            <div>VOL. I — NO. IV</div>
+            <div className="hidden md:block">ALABASTER PRINT EDITION</div>
+            <div>{formattedDate.toUpperCase()}</div>
+          </div>
+
+          <h1 className="font-serif text-6xl md:text-8xl font-black tracking-tight text-center my-6">
+            FRONTPAGE
+          </h1>
+
+          <div className="border-t border-border pt-4 text-xs font-serif italic text-text-secondary">
+            "A calm, distraction-free environment compiled for slow reading and personal intelligence."
+          </div>
+        </div>
+
+        {/* Newspaper Column Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 border-b border-border pb-12">
+          
+          {/* Left Column: Manifesto (5 cols) */}
+          <div className="lg:col-span-5 flex flex-col gap-6 lg:pr-8 lg:border-r border-border">
+            <div className="text-xs font-bold text-accent uppercase tracking-wider">EDITORIAL COMMENTARY</div>
+            
+            <h2 className="font-serif text-2xl md:text-3xl font-bold leading-tight">
+              A slow web manifesto: Returning to curated reading time.
+            </h2>
+            
+            <p className="font-serif text-sm leading-relaxed text-text-secondary">
+              <span className="float-left text-5xl font-black font-serif mr-2 mt-1 line-height-none text-text-primary">T</span>
+              he modern web is broken. Algorithmic timelines are deliberately engineered to trigger constant cognitive load and micro-outrage. They optimize for scroll velocity. We choose a different philosophy.
+            </p>
+
+            <p className="font-serif text-sm leading-relaxed text-text-secondary">
+              Frontpage parses raw RSS, Atom, and Substack newsletters into unified plain text. All scripts, inline tracking pixels, and sticky headers are stripped before layout injection. Your data and private AI keys stay in your browser. No middleman.
+            </p>
+
+            {/* Vintage Subscription Tickets */}
+            <div className="border border-border p-4 bg-bg-secondary/40 rounded flex flex-col gap-4 mt-2">
+              <div className="text-xs font-bold uppercase tracking-wider">CHOOSE ACCESS METHOD</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  onClick={() => {
+                    setGuestMode(true);
+                    window.location.reload();
+                  }}
+                  className="p-3 border border-dashed border-text-secondary hover:border-text-primary text-xs font-bold uppercase tracking-wider transition-all flex flex-col items-center justify-center gap-1 active:scale-[0.98]"
+                >
+                  <Play className="w-4 h-4 text-accent fill-accent" />
+                  <span>Enter as Guest</span>
+                </button>
+                <button
+                  onClick={() => {
+                    setAuthMode("signup");
+                    setShowAuthModal(true);
+                  }}
+                  className="p-3 bg-text-primary text-bg-primary hover:bg-accent hover:text-white text-xs font-bold uppercase tracking-wider transition-all flex flex-col items-center justify-center gap-1 active:scale-[0.98]"
+                >
+                  <Newspaper className="w-4 h-4" />
+                  <span>Register Feed</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Interactive Press Simulator (7 cols) */}
+          <div className="lg:col-span-7 flex flex-col gap-6 lg:pl-4">
+            <div className="flex items-center justify-between">
+              <div className="text-xs font-bold text-accent uppercase tracking-wider">THE PRESS IN ACTION</div>
+              
+              {/* Tab Selector */}
+              <div className="flex gap-4">
+                <button
+                  onClick={() => setActiveTab("reader")}
+                  className={`text-xs uppercase font-bold tracking-wider pb-1 transition-all border-b-2 ${
+                    activeTab === "reader" ? "border-accent text-accent" : "border-transparent text-text-secondary hover:text-text-primary"
+                  }`}
+                >
+                  Reader
+                </button>
+                <button
+                  onClick={() => setActiveTab("newsletters")}
+                  className={`text-xs uppercase font-bold tracking-wider pb-1 transition-all border-b-2 ${
+                    activeTab === "newsletters" ? "border-accent text-accent" : "border-transparent text-text-secondary hover:text-text-primary"
+                  }`}
+                >
+                  Newsletters
+                </button>
+                <button
+                  onClick={() => setActiveTab("ai")}
+                  className={`text-xs uppercase font-bold tracking-wider pb-1 transition-all border-b-2 ${
+                    activeTab === "ai" ? "border-accent text-accent" : "border-transparent text-text-secondary hover:text-text-primary"
+                  }`}
+                >
+                  Local AI
+                </button>
+              </div>
+            </div>
+
+            {/* Simulated Desktop Container */}
+            <div className="border border-text-primary rounded overflow-hidden flex flex-col h-[400px] bg-bg-secondary/20 shadow-md">
+              
+              {/* Top simulation window chrome */}
+              <div className="px-4 py-2.5 border-b border-border bg-bg-secondary flex items-center justify-between text-xs text-text-secondary">
+                <div className="flex items-center gap-1">
+                  <span className="w-2.5 h-2.5 rounded-full bg-border"></span>
+                  <span className="w-2.5 h-2.5 rounded-full bg-border"></span>
+                  <span className="w-2.5 h-2.5 rounded-full bg-border"></span>
+                </div>
+                <span className="font-mono text-[9px] uppercase tracking-widest">FRONTPAGE PRESS ENGINE</span>
+                <div className="flex items-center gap-2 border border-border rounded p-0.5 bg-bg-primary">
+                  <button
+                    onClick={() => setDemoTheme("light")}
+                    className={`px-2 py-0.5 rounded text-[9px] font-bold ${demoTheme === "light" ? "bg-bg-tertiary text-accent" : "text-text-secondary"}`}
+                  >
+                    Light
+                  </button>
+                  <button
+                    onClick={() => setDemoTheme("dark")}
+                    className={`px-2 py-0.5 rounded text-[9px] font-bold ${demoTheme === "dark" ? "bg-bg-tertiary text-accent" : "text-text-secondary"}`}
+                  >
+                    Dark
+                  </button>
+                </div>
+              </div>
+
+              {/* Simulation body */}
+              <div className={`flex-1 flex overflow-hidden ${demoTheme === "light" ? "bg-[#fdfcfb] text-[#1c1917]" : "bg-[#0c0a09] text-[#f5f4f0]"}`}>
+                
+                {activeTab === "reader" && (
+                  <div className="flex-1 flex divide-x divide-border/40 overflow-hidden">
+                    {/* Left article list */}
+                    <div className="w-[180px] sm:w-[220px] flex flex-col overflow-y-auto flex-shrink-0 bg-bg-secondary/10">
+                      {MOCK_ARTICLES.map((art) => (
+                        <button
+                          key={art.id}
+                          onClick={() => setSelectedDemoId(art.id)}
+                          className={`p-3 text-left border-b border-border/40 text-xs flex flex-col gap-1 transition-colors ${
+                            selectedDemoId === art.id ? "bg-accent/5 text-accent" : "hover:bg-bg-secondary/30"
+                          }`}
+                        >
+                          <span className="text-[9px] opacity-70 font-semibold uppercase tracking-wider">{art.feed}</span>
+                          <span className="font-serif font-bold text-[11px] line-clamp-1">{art.title}</span>
+                          <p className="text-[10px] opacity-60 line-clamp-2 leading-relaxed">{art.content}</p>
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Right reader viewport */}
+                    <div className="flex-1 overflow-y-auto p-5 flex flex-col gap-4">
+                      <div className="flex items-center justify-between border-b border-border/20 pb-2">
+                        <span className="text-[9px] font-bold uppercase tracking-wider text-accent">{selectedDemoArticle.feed}</span>
+                        {/* Font sizes */}
+                        <div className="flex gap-1">
+                          <button
+                            onClick={() => setDemoFontSize("sm")}
+                            className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${demoFontSize === "sm" ? "bg-accent/10 text-accent" : "opacity-60"}`}
+                          >
+                            Sm
+                          </button>
+                          <button
+                            onClick={() => setDemoFontSize("md")}
+                            className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${demoFontSize === "md" ? "bg-accent/10 text-accent" : "opacity-60"}`}
+                          >
+                            Md
+                          </button>
+                          <button
+                            onClick={() => setDemoFontSize("lg")}
+                            className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${demoFontSize === "lg" ? "bg-accent/10 text-accent" : "opacity-60"}`}
+                          >
+                            Lg
+                          </button>
+                        </div>
+                      </div>
+
+                      <h3 className="font-serif text-base font-bold leading-tight">{selectedDemoArticle.title}</h3>
+                      <p className={`font-serif leading-relaxed opacity-85 ${
+                        demoFontSize === "sm" ? "text-xs" : demoFontSize === "lg" ? "text-sm" : "text-[13px]"
+                      }`}>
+                        {selectedDemoArticle.content}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === "newsletters" && (
+                  <div className="flex-1 grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border/40 overflow-hidden">
+                    {/* Left: Input Email with tracking code */}
+                    <div className="p-4 flex flex-col gap-2 justify-center overflow-hidden">
+                      <div className="text-[9px] font-bold uppercase tracking-wider text-text-secondary">Inbound newsletter markup</div>
+                      <div className="flex-1 bg-bg-secondary/30 rounded p-2.5 font-mono text-[9px] text-red-500 overflow-y-auto leading-relaxed border border-border/40">
+                        <div>{"<div style='padding: 20px;'>"}</div>
+                        <div className="opacity-40">{"  <!-- Header Ads -->"}</div>
+                        <div className="opacity-70">{"  <div>Ad Banner</div>"}</div>
+                        <div className="text-accent">{"  <h1>Philosophy of Design</h1>"}</div>
+                        <div className="text-red-500 font-bold">{"  <img src='https://tracker.com/pixel.gif?u=123' />"}</div>
+                        <div className="opacity-40">{"  <!-- Footer Unsubscribe -->"}</div>
+                        <div className="text-red-400">{"  <p>To stop click <a href='https://uns.com/1'>unsub</a>.</p>"}</div>
+                        <div>{"</div>"}</div>
+                      </div>
+                    </div>
+
+                    {/* Right: Sanitized output */}
+                    <div className="p-4 flex flex-col gap-2 justify-center overflow-hidden">
+                      <div className="text-[9px] font-bold uppercase tracking-wider text-text-secondary flex justify-between">
+                        <span>Sanitized output result</span>
+                        <span className="text-success font-semibold flex items-center gap-1">
+                          <Check className="w-3 h-3" /> Parser Cleaned
+                        </span>
+                      </div>
+                      <div className="flex-1 bg-bg-secondary/15 rounded p-3.5 font-serif text-[11px] overflow-y-auto border border-border/40 flex flex-col gap-2">
+                        <div className="font-bold border-b border-border/10 pb-1.5">Philosophy of Design</div>
+                        <p className="leading-relaxed opacity-80">
+                          In an era dominated by notifications, minimal software interface design should respect reader attention spans.
+                        </p>
+                        <div className="mt-auto border-t border-border/10 pt-1.5 flex flex-col gap-0.5 text-[8px] font-mono text-text-tertiary">
+                          <div>✓ Stripped: 1 tracking pixel</div>
+                          <div>✓ Removed: 1 unsubscribe footer</div>
+                          <div>✓ Cleaned: 1 advertisement banner</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === "ai" && (
+                  <div className="flex-1 flex flex-col p-5 gap-4 justify-center max-w-md mx-auto w-full">
+                    <div className="flex flex-col gap-1">
+                      <div className="text-[9px] font-bold tracking-widest text-text-secondary uppercase">Private Local model suggestion</div>
+                      <div className="grid grid-cols-3 gap-1.5">
+                        <button className="px-2.5 py-1.5 bg-bg-secondary/40 border border-border rounded text-left flex flex-col text-[9px]">
+                          <span className="font-bold">OpenAI</span>
+                          <span className="opacity-70 text-[8px]">gpt-4o-mini</span>
+                        </button>
+                        <button className="px-2.5 py-1.5 bg-bg-secondary/40 border border-border rounded text-left flex flex-col text-[9px]">
+                          <span className="font-bold">Anthropic</span>
+                          <span className="opacity-70 text-[8px]">claude-3-haiku</span>
+                        </button>
+                        <button className="px-2.5 py-1.5 bg-bg-secondary/40 border border-border rounded text-left flex flex-col text-[9px]">
+                          <span className="font-bold">Gemini</span>
+                          <span className="opacity-70 text-[8px]">1.5-flash</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                      <button
+                        onClick={handleSimulateAI}
+                        disabled={aiRunning}
+                        className="w-full py-2 bg-accent hover:bg-accent-hover text-white text-[10px] uppercase tracking-wider font-bold rounded flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" /> {aiRunning ? "AI analyzing..." : "Run Local Summarizer"}
+                      </button>
+
+                      {aiResultText && (
+                        <div className="bg-bg-secondary/30 border border-border rounded p-3 font-mono text-[9px] leading-relaxed">
+                          <div className="font-bold text-accent mb-1 flex items-center gap-1">
+                            <Sparkles className="w-3 h-3" /> Output summary:
+                          </div>
+                          <p>{aiResultText}</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Feature Specs: Minimalist Grid Layout */}
+        <section className="py-12 border-b border-border">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="flex flex-col gap-2.5">
+              <div className="text-xs font-bold uppercase tracking-wider text-accent flex items-center gap-2">
+                <Cpu className="w-4 h-4" /> 01 / Bring Your Own Key
+              </div>
+              <p className="text-xs text-text-secondary font-serif leading-relaxed">
+                Connect your workspace directly to OpenAI, Anthropic, Gemini, or a local Ollama server. Keys are saved strictly inside your browser's local storage and are never transmitted to outside servers.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2.5">
+              <div className="text-xs font-bold uppercase tracking-wider text-accent flex items-center gap-2">
+                <Fingerprint className="w-4 h-4" /> 02 / DOM-Level Sanitizer
+              </div>
+              <p className="text-xs text-text-secondary font-serif leading-relaxed">
+                All feeds run through a strict XML DOM parser to delete iframe nodes, cookies, cross-origin script handlers, inline stylesheet overrides, and tracking parameters.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2.5">
+              <div className="text-xs font-bold uppercase tracking-wider text-accent flex items-center gap-2">
+                <TrendingUp className="w-4 h-4" /> 03 / Offline Synchronization
+              </div>
+              <p className="text-xs text-text-secondary font-serif leading-relaxed">
+                Actions are queued locally when network connectivity drops. Read state updates and bookmarks sync sequentially when reconnecting to prevent transaction collisions.
+              </p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      {/* Footer */}
+      <footer className="py-8 text-center text-[10px] uppercase tracking-wider text-text-secondary bg-bg-secondary w-full relative z-20">
+        <div className="max-w-6xl mx-auto px-6 md:px-8">
+          © {new Date().getFullYear()} Frontpage Publication. Developed to specifications.
+        </div>
+      </footer>
+
+      {/* Auth Modal overlay */}
+      {showAuthModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
+          <div
+            className="w-full max-w-md bg-surface border border-text-primary rounded-lg shadow-xl p-8 flex flex-col gap-6 relative animate-slide-in text-text-primary"
+            role="dialog"
+            aria-modal="true"
+          >
+            <button
+              onClick={() => {
+                setShowAuthModal(false);
+                setError(null);
+              }}
+              className="absolute top-4 right-4 text-text-secondary hover:text-text-primary p-1 rounded hover:bg-bg-tertiary transition-colors"
+              aria-label="Close dialog"
+            >
+              ✕
+            </button>
+            <h2 className="text-xl font-bold tracking-tight text-center font-serif">
+              {authMode === "signin" ? "Sign In to Frontpage" : "Create Account"}
+            </h2>
+            {error && (
+              <div className="bg-error/10 border border-error/20 text-error text-xs p-3 rounded">
+                {error}
+              </div>
+            )}
+            <form onSubmit={handleAuth} className="flex flex-col gap-4">
+              {authMode === "signup" && (
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="auth-name" className="text-xs font-bold uppercase tracking-wider text-text-secondary">
+                    Full Name
+                  </label>
+                  <input
+                    id="auth-name"
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Eleanor Vance"
+                    className="border border-border rounded px-3 py-2 text-xs bg-bg-primary focus:outline-none focus:border-accent text-text-primary"
+                  />
+                </div>
+              )}
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="auth-email" className="text-xs font-bold uppercase tracking-wider text-text-secondary">
+                  Email Address
+                </label>
+                <input
+                  id="auth-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="name@example.com"
+                  className="border border-border rounded px-3 py-2 text-xs bg-bg-primary focus:outline-none focus:border-accent text-text-primary"
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="auth-password" className="text-xs font-bold uppercase tracking-wider text-text-secondary">
+                  Password
+                </label>
+                <input
+                  id="auth-password"
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="border border-border rounded px-3 py-2 text-xs bg-bg-primary focus:outline-none focus:border-accent text-text-primary"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-2.5 bg-text-primary text-bg-primary hover:bg-accent hover:text-white rounded text-xs font-bold mt-2 transition-all active:scale-[0.98] disabled:opacity-50"
+              >
+                {loading ? "Please wait..." : authMode === "signin" ? "Sign In" : "Sign Up"}
+              </button>
+            </form>
+            <div className="text-center text-xs text-text-secondary border-t border-border pt-4">
+              {authMode === "signin" ? (
+                <>
+                  New to Frontpage?{" "}
+                  <button
+                    onClick={() => {
+                      setAuthMode("signup");
+                      setError(null);
+                    }}
+                    className="text-accent hover:underline font-semibold"
+                  >
+                    Create an account
+                  </button>
+                </>
+              ) : (
+                <>
+                  Already have an account?{" "}
+                  <button
+                    onClick={() => {
+                      setAuthMode("signin");
+                      setError(null);
+                    }}
+                    className="text-accent hover:underline font-semibold"
+                  >
+                    Sign in instead
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

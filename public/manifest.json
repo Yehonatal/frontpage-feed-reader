@@ -1,0 +1,24 @@
+{
+  "name": "Frontpage Feed Reader",
+  "short_name": "Frontpage",
+  "description": "A clean, calm, content-focused feed reader and aggregator.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "https://www.google.com/s2/favicons?sz=128&domain=css-tricks.com",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://www.google.com/s2/favicons?sz=256&domain=css-tricks.com",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
