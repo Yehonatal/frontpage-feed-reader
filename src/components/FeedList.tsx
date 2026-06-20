@@ -180,7 +180,7 @@ export function FeedList({ onSelectItem, selectedItemId }: FeedListProps) {
               placeholder="Search feed..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 pr-4 py-1.5 w-full sm:w-48 text-xs border border-border rounded-md bg-bg-secondary focus:outline-none focus:border-accent"
+              className="pl-9 pr-4 py-1.5 w-full sm:w-48 text-xs border border-border rounded-md bg-bg-secondary focus:outline-none focus:border-accent focus-visible:ring-2 focus-visible:ring-accent"
               aria-label="Search articles"
             />
           </div>

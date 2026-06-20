@@ -4,6 +4,37 @@ import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { X, Mail, Send, AlertCircle, Copy, Check } from "lucide-react";
 
+const safeStorage = {
+  getItem: (key: string): string | null => {
+    try {
+      if (typeof window !== "undefined") {
+        return window.localStorage.getItem(key);
+      }
+    } catch (e) {
+      console.warn("localStorage getItem failed:", e);
+    }
+    return null;
+  },
+  setItem: (key: string, value: string): void => {
+    try {
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem(key, value);
+      }
+    } catch (e) {
+      console.warn("localStorage setItem failed:", e);
+    }
+  },
+  removeItem: (key: string): void => {
+    try {
+      if (typeof window !== "undefined") {
+        window.localStorage.removeItem(key);
+      }
+    } catch (e) {
+      console.warn("localStorage removeItem failed:", e);
+    }
+  }
+};
+
 interface NewsletterSimulatorProps {
   isOpen: boolean;
   onClose: () => void;
@@ -91,6 +122,15 @@ const TLDR_TEMPLATE = `
 
 export function NewsletterSimulator({ isOpen, onClose }: NewsletterSimulatorProps) {
   const { user, isGuest, showToast } = useApp();
+
+  // Handle escape keypress
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
   const [sender, setSender] = useState("Substack Essays <writer@substack.com>");
   const [subject, setSubject] = useState("The Philosophy of Minimal Interface Design");
   const [htmlBody, setHtmlBody] = useState(SUBSTACK_TEMPLATE);
@@ -151,7 +191,7 @@ export function NewsletterSimulator({ isOpen, onClose }: NewsletterSimulatorProp
       // If guest, alert them they need to reload/refresh the feeds list
       if (isGuest) {
         // Set guest mock items cache
-        const cachedItemsStr = localStorage.getItem("frontpage_guest_cached_items");
+        const cachedItemsStr = safeStorage.getItem("frontpage_guest_cached_items");
         const cachedItems = cachedItemsStr ? JSON.parse(cachedItemsStr) : [];
         
         // Setup new feed item
@@ -159,15 +199,15 @@ export function NewsletterSimulator({ isOpen, onClose }: NewsletterSimulatorProp
         const itemId = `guest-item-newsletter-${Date.now()}`;
         
         // Ensure guest category exists
-        const guestCatsStr = localStorage.getItem("frontpage_guest_categories");
+        const guestCatsStr = safeStorage.getItem("frontpage_guest_categories");
         const guestCats = guestCatsStr ? JSON.parse(guestCatsStr) : [];
         if (!guestCats.some((c: any) => c.name === "Newsletters")) {
           guestCats.push({ id: "guest-cat-newsletters", name: "Newsletters", order: 99 });
-          localStorage.setItem("frontpage_guest_categories", JSON.stringify(guestCats));
+          safeStorage.setItem("frontpage_guest_categories", JSON.stringify(guestCats));
         }
 
         // Ensure feed exists
-        const guestFeedsStr = localStorage.getItem("frontpage_guest_feeds");
+        const guestFeedsStr = safeStorage.getItem("frontpage_guest_feeds");
         const guestFeeds = guestFeedsStr ? JSON.parse(guestFeedsStr) : [];
         if (!guestFeeds.some((f: any) => f.id === feedId)) {
           guestFeeds.push({
@@ -180,7 +220,7 @@ export function NewsletterSimulator({ isOpen, onClose }: NewsletterSimulatorProp
             healthStatus: "active",
             lastFetchTime: new Date().toISOString(),
           });
-          localStorage.setItem("frontpage_guest_feeds", JSON.stringify(guestFeeds));
+          safeStorage.setItem("frontpage_guest_feeds", JSON.stringify(guestFeeds));
         }
 
         const newItem = {
@@ -199,7 +239,7 @@ export function NewsletterSimulator({ isOpen, onClose }: NewsletterSimulatorProp
           isBookmarked: false,
         };
 
-        localStorage.setItem("frontpage_guest_cached_items", JSON.stringify([newItem, ...cachedItems]));
+        safeStorage.setItem("frontpage_guest_cached_items", JSON.stringify([newItem, ...cachedItems]));
       }
     } catch (err: any) {
       showToast(err.message || "Failed to simulate newsletter delivery", "error");
@@ -211,14 +251,24 @@ export function NewsletterSimulator({ isOpen, onClose }: NewsletterSimulatorProp
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="w-full max-w-2xl bg-surface border border-border rounded-lg shadow-lg p-6 flex flex-col gap-6 relative max-h-[90vh] overflow-y-auto">
-        <button onClick={onClose} className="absolute top-4 right-4 text-text-tertiary hover:text-text-primary">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm" onClick={onClose}>
+      <div 
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-2xl bg-surface border border-border rounded-lg shadow-lg p-6 flex flex-col gap-6 relative max-h-[90vh] overflow-y-auto"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="sim-modal-title"
+      >
+        <button 
+          onClick={onClose} 
+          className="absolute top-4 right-4 text-text-tertiary hover:text-text-primary"
+          aria-label="Close simulator modal"
+        >
           <X className="w-4 h-4" />
         </button>
 
-        <h2 className="text-lg font-bold font-serif flex items-center gap-2">
-          <Mail className="w-5 h-5 text-accent" /> Inbound Newsletter Webhook Simulator
+        <h2 id="sim-modal-title" className="text-lg font-bold font-serif flex items-center gap-2">
+          <Mail className="w-5 h-5 text-accent" aria-hidden="true" /> Inbound Newsletter Webhook Simulator
         </h2>
 
         {/* Info panel */}
@@ -263,8 +313,9 @@ export function NewsletterSimulator({ isOpen, onClose }: NewsletterSimulatorProp
               <label htmlFor="sim-template" className="text-xs font-semibold text-text-secondary">Choose Template</label>
               <select
                 id="sim-template"
+                autoFocus
                 onChange={handleTemplateChange}
-                className="border border-border rounded px-3 py-1.5 text-xs bg-bg-primary"
+                className="border border-border rounded px-3 py-1.5 text-xs bg-bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <option value="substack">Substack Tech Essay</option>
                 <option value="tldr">TLDR Daily Tech Digest</option>
@@ -278,7 +329,7 @@ export function NewsletterSimulator({ isOpen, onClose }: NewsletterSimulatorProp
                 required
                 value={sender}
                 onChange={(e) => setSender(e.target.value)}
-                className="border border-border rounded px-3 py-1.5 text-xs bg-bg-primary focus:outline-none"
+                className="border border-border rounded px-3 py-1.5 text-xs bg-bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               />
             </div>
           </div>
@@ -291,7 +342,7 @@ export function NewsletterSimulator({ isOpen, onClose }: NewsletterSimulatorProp
               required
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              className="border border-border rounded px-3 py-1.5 text-xs bg-bg-primary focus:outline-none"
+              className="border border-border rounded px-3 py-1.5 text-xs bg-bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             />
           </div>
 
@@ -303,7 +354,7 @@ export function NewsletterSimulator({ isOpen, onClose }: NewsletterSimulatorProp
               required
               value={htmlBody}
               onChange={(e) => setHtmlBody(e.target.value)}
-              className="border border-border rounded px-3 py-2 text-xs bg-bg-primary font-mono focus:outline-none resize-none"
+              className="border border-border rounded px-3 py-2 text-xs bg-bg-primary font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-accent resize-none"
             />
           </div>
 

@@ -61,6 +61,18 @@ export function ArticleReader({ item, onClose }: ArticleReaderProps) {
     setAiCategorySuggestion(null);
   }, [item.id]);
 
+  // Handle escape keypress to close AI Setup modal
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setShowKeyModal(false);
+        setPendingAIAction(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
   // Clean and sanitize HTML content natively to prevent XSS
   const getSanitizedContent = (html: string) => {
     if (!html) return "";
@@ -81,6 +93,27 @@ export function ArticleReader({ item, onClose }: ArticleReaderProps) {
       doc.querySelectorAll("script, iframe, frame, object, embed, input, form, button, style, link").forEach((el) => {
         el.remove();
       });
+
+      // Walk all elements and remove styling overrides, inline events, and script URLs
+      const allElements = doc.getElementsByTagName("*");
+      for (let i = 0; i < allElements.length; i++) {
+        const el = allElements[i];
+        
+        // Block style injection vectors
+        el.removeAttribute("style");
+
+        // Strip inline script attributes & handler events
+        const attrs = Array.from(el.attributes);
+        for (const attr of attrs) {
+          if (attr.name.toLowerCase().startsWith("on")) {
+            el.removeAttribute(attr.name);
+          }
+          // Strip javascript schema urls
+          if ((attr.name === "href" || attr.name === "src") && attr.value.trim().toLowerCase().startsWith("javascript:")) {
+            el.removeAttribute(attr.name);
+          }
+        }
+      }
 
       // Format all anchors
       doc.querySelectorAll("a").forEach((el) => {
@@ -469,12 +502,23 @@ export function ArticleReader({ item, onClose }: ArticleReaderProps) {
         />
       </div>
 
-      {/* Dynamic AI Key Setup Modal */}
       {showKeyModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs select-none">
-          <div className="bg-surface border border-border rounded-lg shadow-xl p-6 max-w-sm w-full relative flex flex-col gap-4 text-text-primary">
-            <h3 className="font-serif font-bold text-base text-text-primary border-b border-border pb-2 flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-accent" /> AI Key Required
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs select-none"
+          onClick={() => {
+            setShowKeyModal(false);
+            setPendingAIAction(null);
+          }}
+        >
+          <div 
+            onClick={(e) => e.stopPropagation()}
+            className="bg-surface border border-border rounded-lg shadow-xl p-6 max-w-sm w-full relative flex flex-col gap-4 text-text-primary"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reader-ai-modal-title"
+          >
+            <h3 id="reader-ai-modal-title" className="font-serif font-bold text-base text-text-primary border-b border-border pb-2 flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-accent" aria-hidden="true" /> AI Key Required
             </h3>
             <p className="text-xs text-text-secondary leading-relaxed">
               To summarize articles, tag topics, and suggest categories, enter your API key. 
@@ -483,8 +527,10 @@ export function ArticleReader({ item, onClose }: ArticleReaderProps) {
 
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-bold text-text-tertiary uppercase">Provider</label>
+                <label htmlFor="modal-prov" className="text-[10px] font-bold text-text-tertiary uppercase">Provider</label>
                 <select
+                  id="modal-prov"
+                  autoFocus
                   value={modalProvider}
                   onChange={(e) => {
                     const val = e.target.value as any;
@@ -493,7 +539,7 @@ export function ArticleReader({ item, onClose }: ArticleReaderProps) {
                     else if (val === "anthropic") setModalModel("claude-3-5-haiku-20241022");
                     else if (val === "gemini") setModalModel("gemini-1.5-flash");
                   }}
-                  className="border border-border rounded px-3 py-1.5 text-xs bg-bg-primary focus:outline-none"
+                  className="border border-border rounded px-3 py-1.5 text-xs bg-bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <option value="openai">OpenAI</option>
                   <option value="anthropic">Anthropic Claude</option>
@@ -502,24 +548,26 @@ export function ArticleReader({ item, onClose }: ArticleReaderProps) {
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-bold text-text-tertiary uppercase">API Key</label>
+                <label htmlFor="modal-key" className="text-[10px] font-bold text-text-tertiary uppercase">API Key</label>
                 <input
+                  id="modal-key"
                   type="password"
                   value={modalKey}
                   onChange={(e) => setModalKey(e.target.value)}
                   placeholder="Paste your API key here..."
-                  className="border border-border rounded px-3 py-1.5 text-xs bg-bg-primary focus:outline-none font-mono"
+                  className="border border-border rounded px-3 py-1.5 text-xs bg-bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent font-mono"
                 />
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-bold text-text-tertiary uppercase">Model Name</label>
+                <label htmlFor="modal-model" className="text-[10px] font-bold text-text-tertiary uppercase">Model Name</label>
                 <input
+                  id="modal-model"
                   type="text"
                   value={modalModel}
                   onChange={(e) => setModalModel(e.target.value)}
                   placeholder="e.g. gpt-4o-mini"
-                  className="border border-border rounded px-3 py-1.5 text-xs bg-bg-primary focus:outline-none"
+                  className="border border-border rounded px-3 py-1.5 text-xs bg-bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 />
               </div>
             </div>

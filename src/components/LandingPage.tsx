@@ -67,6 +67,18 @@ export function LandingPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  // Close auth modal on Escape keypress
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setShowAuthModal(false);
+        setError(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
   // Tabbed playground controls
   const [activeTab, setActiveTab] = useState<"reader" | "newsletters" | "ai">("reader");
   
@@ -168,18 +180,18 @@ export function LandingPage() {
       
       {/* Newspaper Top Bar Header */}
       <header className="border-b border-border bg-bg-secondary/40 backdrop-blur-xs w-full relative z-20">
-        <div className="max-w-6xl mx-auto px-6 md:px-8 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Newspaper className="w-5 h-5 text-accent" />
-            <span className="text-xs uppercase tracking-widest font-bold">FRONTPAGE LITERATURE</span>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-8 py-4 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+            <Newspaper className="w-4 h-4 sm:w-5 sm:h-5 text-accent" />
+            <span className="text-[10px] sm:text-xs uppercase tracking-widest font-bold">FRONTPAGE LITERATURE</span>
           </div>
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-3 sm:gap-6">
             <button
               onClick={() => {
                 setAuthMode("signin");
                 setShowAuthModal(true);
               }}
-              className="text-xs uppercase tracking-wider font-bold hover:text-accent transition-colors"
+              className="text-[10px] sm:text-xs uppercase tracking-wider font-bold hover:text-accent transition-colors"
             >
               Sign In
             </button>
@@ -188,9 +200,9 @@ export function LandingPage() {
                 setAuthMode("signup");
                 setShowAuthModal(true);
               }}
-              className="px-4 py-2 text-xs uppercase tracking-wider font-bold border border-text-primary hover:bg-text-primary hover:text-bg-primary transition-all active:scale-[0.98]"
+              className="px-2.5 py-1.5 sm:px-4 sm:py-2 text-[10px] sm:text-xs uppercase tracking-wider font-bold border border-text-primary hover:bg-text-primary hover:text-bg-primary transition-all active:scale-[0.98]"
             >
-              New Subscription
+              Subscribe
             </button>
           </div>
         </div>
@@ -511,11 +523,19 @@ export function LandingPage() {
 
       {/* Auth Modal overlay */}
       {showAuthModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4"
+          onClick={() => {
+            setShowAuthModal(false);
+            setError(null);
+          }}
+        >
           <div
+            onClick={(e) => e.stopPropagation()}
             className="w-full max-w-md bg-surface border border-text-primary rounded-lg shadow-xl p-8 flex flex-col gap-6 relative animate-slide-in text-text-primary"
             role="dialog"
             aria-modal="true"
+            aria-labelledby="auth-modal-title"
           >
             <button
               onClick={() => {
@@ -527,7 +547,7 @@ export function LandingPage() {
             >
               ✕
             </button>
-            <h2 className="text-xl font-bold tracking-tight text-center font-serif">
+            <h2 id="auth-modal-title" className="text-xl font-bold tracking-tight text-center font-serif">
               {authMode === "signin" ? "Sign In to Frontpage" : "Create Account"}
             </h2>
             {error && (
@@ -545,10 +565,11 @@ export function LandingPage() {
                     id="auth-name"
                     type="text"
                     required
+                    autoFocus
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Eleanor Vance"
-                    className="border border-border rounded px-3 py-2 text-xs bg-bg-primary focus:outline-none focus:border-accent text-text-primary"
+                    className="border border-border rounded px-3 py-2 text-xs bg-bg-primary focus:outline-none focus:border-accent focus-visible:ring-2 focus-visible:ring-accent text-text-primary"
                   />
                 </div>
               )}
@@ -560,10 +581,11 @@ export function LandingPage() {
                   id="auth-email"
                   type="email"
                   required
+                  autoFocus={authMode === "signin"}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="border border-border rounded px-3 py-2 text-xs bg-bg-primary focus:outline-none focus:border-accent text-text-primary"
+                  className="border border-border rounded px-3 py-2 text-xs bg-bg-primary focus:outline-none focus:border-accent focus-visible:ring-2 focus-visible:ring-accent text-text-primary"
                 />
               </div>
               <div className="flex flex-col gap-1.5">
@@ -577,7 +599,7 @@ export function LandingPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="border border-border rounded px-3 py-2 text-xs bg-bg-primary focus:outline-none focus:border-accent text-text-primary"
+                  className="border border-border rounded px-3 py-2 text-xs bg-bg-primary focus:outline-none focus:border-accent focus-visible:ring-2 focus-visible:ring-accent text-text-primary"
                 />
               </div>
               <button

@@ -89,9 +89,24 @@ export function Sidebar({ activeSection, setActiveSection, onOpenNewsletterSim }
     uncategorized: true,
   });
 
+  const [showUserMenu, setShowUserMenu] = useState(false);
+
   const toggleCatExpand = (catId: string) => {
     setExpandedCats((prev) => ({ ...prev, [catId]: !prev[catId] }));
   };
+
+  // Close modals and user menu on Escape keypress
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setShowAddFeed(false);
+        setShowSettings(false);
+        setShowUserMenu(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   // Unread counters helper
   const getUnreadCount = (feedId?: string, catId?: string) => {
@@ -104,6 +119,16 @@ export function Sidebar({ activeSection, setActiveSection, onOpenNewsletterSim }
     }
     const count = unreadItems.length;
     return count > 99 ? "99+" : count;
+  };
+
+  const getUserInitials = () => {
+    if (isGuest) return "GR";
+    const name = user?.name || "Member";
+    const parts = name.trim().split(/\s+/);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return name.substring(0, 2).toUpperCase();
   };
 
   // Subscribing manually
@@ -251,6 +276,7 @@ export function Sidebar({ activeSection, setActiveSection, onOpenNewsletterSim }
             disabled={refreshing}
             className="p-1 hover:bg-bg-tertiary rounded text-text-secondary transition-colors"
             title="Refresh all feeds"
+            aria-label="Refresh all feeds"
           >
             <Rss className={`w-4 h-4 ${refreshing ? "animate-spin text-accent" : ""}`} />
           </button>
@@ -338,6 +364,7 @@ export function Sidebar({ activeSection, setActiveSection, onOpenNewsletterSim }
               onClick={() => setShowAddFeed(true)}
               className="p-1 hover:bg-bg-tertiary rounded text-text-secondary transition-colors"
               title="Subscribe to Feed / OPML"
+              aria-label="Subscribe to Feed or OPML"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -412,6 +439,8 @@ export function Sidebar({ activeSection, setActiveSection, onOpenNewsletterSim }
                                   : "bg-error"
                               }`}
                               title={`Status: ${f.healthStatus}`}
+                              role="img"
+                              aria-label={`Feed status: ${f.healthStatus}`}
                             ></span>
                             <span className="truncate">{f.title}</span>
                           </span>
@@ -466,6 +495,9 @@ export function Sidebar({ activeSection, setActiveSection, onOpenNewsletterSim }
                                   ? "bg-warning"
                                   : "bg-error"
                               }`}
+                              title={`Status: ${f.healthStatus}`}
+                              role="img"
+                              aria-label={`Feed status: ${f.healthStatus}`}
                             ></span>
                             <span className="truncate">{f.title}</span>
                           </span>
@@ -481,47 +513,110 @@ export function Sidebar({ activeSection, setActiveSection, onOpenNewsletterSim }
       </div>
 
       {/* Bottom User Area */}
-      <div className="border-t border-border p-4 flex flex-col gap-2 bg-bg-primary">
-        {/* Newsletter simulation button */}
-        <button
-          onClick={onOpenNewsletterSim}
-          className="flex items-center gap-2 px-3 py-2 rounded text-xs font-semibold hover:bg-bg-tertiary text-text-secondary transition-colors"
-        >
-          <Mail className="w-4 h-4" /> Simulate Newsletter
-        </button>
+      <div className="border-t border-border p-4 bg-bg-primary relative">
+        {showUserMenu && (
+          <>
+            {/* Click-outside backdrop wrapper */}
+            <div 
+              className="fixed inset-0 z-20" 
+              onClick={() => setShowUserMenu(false)}
+            />
+            {/* Popover Menu */}
+            <div className="absolute bottom-full left-4 right-4 mb-2 bg-surface border border-border rounded-lg shadow-xl p-2 z-30 flex flex-col gap-1 text-text-primary animate-slide-in">
+              <div className="px-3 py-2 border-b border-border-subtle mb-1">
+                <p className="text-xs font-bold truncate">{isGuest ? "Guest Reader" : user?.name || "Member"}</p>
+                <p className="text-[10px] text-text-tertiary truncate">{isGuest ? "Local Workspace" : user?.email}</p>
+              </div>
 
-        {/* Settings button */}
-        <button
-          onClick={() => setShowSettings(true)}
-          className="flex items-center gap-2 px-3 py-2 rounded text-xs font-semibold hover:bg-bg-tertiary text-text-secondary transition-colors"
-        >
-          <Settings className="w-4 h-4" /> Settings & AI Config
-        </button>
+              <button
+                onClick={() => {
+                  setShowUserMenu(false);
+                  onOpenNewsletterSim();
+                }}
+                className="flex items-center gap-2 px-3 py-2 rounded text-xs font-semibold hover:bg-bg-tertiary text-text-secondary transition-colors text-left w-full"
+              >
+                <Mail className="w-4 h-4" /> Simulate Newsletter
+              </button>
 
-        {/* User Card */}
-        <div className="flex items-center justify-between mt-2 pt-2 border-t border-border">
-          <div className="flex flex-col truncate max-w-[120px]">
-            <span className="text-xs font-semibold text-text-primary truncate">
-              {isGuest ? "Guest Reader" : user?.name || "Member"}
-            </span>
-            <span className="text-[10px] text-text-tertiary truncate">
-              {isGuest ? "Local Workspace" : user?.email}
-            </span>
+              <button
+                onClick={() => {
+                  setShowUserMenu(false);
+                  setShowSettings(true);
+                }}
+                className="flex items-center gap-2 px-3 py-2 rounded text-xs font-semibold hover:bg-bg-tertiary text-text-secondary transition-colors text-left w-full"
+              >
+                <Settings className="w-4 h-4" /> Settings & AI Config
+              </button>
+
+              <div className="border-t border-border-subtle my-1" />
+
+              <button
+                onClick={() => {
+                  setShowUserMenu(false);
+                  handleSignOut();
+                }}
+                className="flex items-center gap-2 px-3 py-2 rounded text-xs font-semibold text-error hover:bg-error/10 transition-colors text-left w-full"
+              >
+                <LogOut className="w-4 h-4" /> {isGuest ? "Exit Guest Mode" : "Sign Out"}
+              </button>
+            </div>
+          </>
+        )}
+
+        {/* User Card trigger button */}
+        <button
+          onClick={() => setShowUserMenu(!showUserMenu)}
+          className="flex items-center justify-between w-full p-2 hover:bg-bg-tertiary rounded-lg transition-colors text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          aria-expanded={showUserMenu}
+          aria-haspopup="true"
+          title="Account options"
+        >
+          <div className="flex items-center gap-3 truncate">
+            {/* Circle Avatar */}
+            <div className="w-8 h-8 rounded-full bg-accent-subtle text-accent flex items-center justify-center font-bold text-xs flex-shrink-0">
+              {getUserInitials()}
+            </div>
+            
+            <div className="flex flex-col truncate">
+              <span className="text-xs font-semibold text-text-primary truncate">
+                {isGuest ? "Guest Reader" : user?.name || "Member"}
+              </span>
+              <span className="text-[10px] text-text-tertiary truncate">
+                {isGuest ? "Local Workspace" : user?.email}
+              </span>
+            </div>
           </div>
-          <button
-            onClick={handleSignOut}
-            className="p-1 hover:bg-bg-tertiary rounded text-error transition-colors"
-            title={isGuest ? "Exit Guest Mode" : "Sign Out"}
-          >
-            <LogOut className="w-4 h-4" />
-          </button>
-        </div>
+
+          <div className="text-text-tertiary">
+            <svg 
+              className={`w-3.5 h-3.5 transition-transform duration-200 ${showUserMenu ? "rotate-180" : ""}`}
+              fill="none" 
+              viewBox="0 0 24 24" 
+              stroke="currentColor"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
+            </svg>
+          </div>
+        </button>
       </div>
 
       {/* Subscription Dialog */}
       {showAddFeed && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-          <div className="w-full max-w-lg bg-surface border border-border rounded-lg shadow-lg p-6 flex flex-col gap-6 relative">
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
+          onClick={() => {
+            setShowAddFeed(false);
+            setOpmlFiles([]);
+            setOpmlError(null);
+          }}
+        >
+          <div 
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg bg-surface border border-border rounded-lg shadow-lg p-6 flex flex-col gap-6 relative"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="feed-modal-title"
+          >
             <button
               onClick={() => {
                 setShowAddFeed(false);
@@ -532,7 +627,7 @@ export function Sidebar({ activeSection, setActiveSection, onOpenNewsletterSim }
             >
               <X className="w-4 h-4" />
             </button>
-            <h2 className="text-lg font-bold font-serif">Add Feed Subscription</h2>
+            <h2 id="feed-modal-title" className="text-lg font-bold font-serif">Add Feed Subscription</h2>
 
             <div className="border-b border-border flex gap-4">
               <button className="pb-2 border-b-2 border-accent text-accent text-sm font-semibold">
@@ -563,10 +658,11 @@ export function Sidebar({ activeSection, setActiveSection, onOpenNewsletterSim }
                     id="feed-url"
                     type="url"
                     required
+                    autoFocus
                     placeholder="https://example.com/rss.xml"
                     value={newFeedUrl}
                     onChange={(e) => setNewFeedUrl(e.target.value)}
-                    className="border border-border rounded px-3 py-2 text-sm bg-bg-primary focus:outline-none focus:border-accent"
+                    className="border border-border rounded px-3 py-2 text-sm bg-bg-primary focus:outline-none focus:border-accent focus-visible:ring-2 focus-visible:ring-accent"
                   />
                 </div>
                 <div className="flex flex-col gap-1">
@@ -577,7 +673,7 @@ export function Sidebar({ activeSection, setActiveSection, onOpenNewsletterSim }
                     id="feed-cat"
                     value={newFeedCatId}
                     onChange={(e) => setNewFeedCatId(e.target.value)}
-                    className="border border-border rounded px-3 py-2 text-sm bg-bg-primary focus:outline-none focus:border-accent"
+                    className="border border-border rounded px-3 py-2 text-sm bg-bg-primary focus:outline-none focus:border-accent focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     <option value="">Uncategorized</option>
                     {categories.map((c) => (
@@ -658,12 +754,25 @@ export function Sidebar({ activeSection, setActiveSection, onOpenNewsletterSim }
 
       {/* Settings & AI Config Dialog */}
       {showSettings && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-          <div className="w-full max-w-lg bg-surface border border-border rounded-lg shadow-lg p-6 flex flex-col gap-6 relative max-h-[90vh] overflow-y-auto">
-            <button onClick={() => setShowSettings(false)} className="absolute top-4 right-4 text-text-tertiary hover:text-text-primary">
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
+          onClick={() => setShowSettings(false)}
+        >
+          <div 
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg bg-surface border border-border rounded-lg shadow-lg p-6 flex flex-col gap-6 relative max-h-[90vh] overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="settings-modal-title"
+          >
+            <button 
+              onClick={() => setShowSettings(false)} 
+              className="absolute top-4 right-4 text-text-tertiary hover:text-text-primary"
+              aria-label="Close settings modal"
+            >
               <X className="w-4 h-4" />
             </button>
-            <h2 className="text-lg font-bold font-serif">Workspace Settings</h2>
+            <h2 id="settings-modal-title" className="text-lg font-bold font-serif">Workspace Settings</h2>
 
             {/* AI Config */}
             <form onSubmit={handleSaveAISettings} className="flex flex-col gap-4">
@@ -678,6 +787,7 @@ export function Sidebar({ activeSection, setActiveSection, onOpenNewsletterSim }
                   <label htmlFor="ai-prov" className="text-xs font-semibold text-text-secondary">Provider</label>
                   <select
                     id="ai-prov"
+                    autoFocus
                     value={aiProvider}
                     onChange={(e) => {
                       const p = e.target.value as any;
@@ -686,7 +796,7 @@ export function Sidebar({ activeSection, setActiveSection, onOpenNewsletterSim }
                       else if (p === "anthropic") setAiModel("claude-3-5-haiku-20241022");
                       else if (p === "gemini") setAiModel("gemini-1.5-flash");
                     }}
-                    className="border border-border rounded px-3 py-1.5 text-xs bg-bg-primary focus:outline-none"
+                    className="border border-border rounded px-3 py-1.5 text-xs bg-bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     <option value="openai">OpenAI</option>
                     <option value="anthropic">Anthropic</option>
@@ -702,7 +812,7 @@ export function Sidebar({ activeSection, setActiveSection, onOpenNewsletterSim }
                     placeholder="e.g. gpt-4o-mini"
                     value={aiModel}
                     onChange={(e) => setAiModel(e.target.value)}
-                    className="border border-border rounded px-3 py-1.5 text-xs bg-bg-primary focus:outline-none"
+                    className="border border-border rounded px-3 py-1.5 text-xs bg-bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   />
                 </div>
               </div>
@@ -714,7 +824,7 @@ export function Sidebar({ activeSection, setActiveSection, onOpenNewsletterSim }
                   placeholder={aiConfig?.apiKey ? "••••••••••••••••" : "Paste your API key here"}
                   value={aiApiKey}
                   onChange={(e) => setAiApiKey(e.target.value)}
-                  className="border border-border rounded px-3 py-1.5 text-xs bg-bg-primary focus:outline-none"
+                  className="border border-border rounded px-3 py-1.5 text-xs bg-bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 />
               </div>
               {aiProvider === "custom" && (
@@ -726,7 +836,7 @@ export function Sidebar({ activeSection, setActiveSection, onOpenNewsletterSim }
                     placeholder="http://localhost:11434/v1"
                     value={aiBaseUrl}
                     onChange={(e) => setAiBaseUrl(e.target.value)}
-                    className="border border-border rounded px-3 py-1.5 text-xs bg-bg-primary focus:outline-none"
+                    className="border border-border rounded px-3 py-1.5 text-xs bg-bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   />
                 </div>
               )}
@@ -773,7 +883,7 @@ export function Sidebar({ activeSection, setActiveSection, onOpenNewsletterSim }
                   <select
                     value={preferences.layout}
                     onChange={(e) => updatePreferences({ layout: e.target.value as any })}
-                    className="border border-border rounded px-3 py-1.5 text-xs bg-bg-primary focus:outline-none"
+                    className="border border-border rounded px-3 py-1.5 text-xs bg-bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     <option value="standard">Standard list</option>
                     <option value="compact">Compact list</option>

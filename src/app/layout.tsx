@@ -5,43 +5,50 @@ import { AppProvider } from "@/context/AppContext";
 import { RegisterSW } from "@/components/RegisterSW";
 
 const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-serif",
-  display: "swap",
-  style: ["normal", "italic"],
+    subsets: ["latin"],
+    variable: "--font-serif",
+    display: "swap",
+    style: ["normal", "italic"],
 });
 
 const outfit = Outfit({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
+    subsets: ["latin"],
+    variable: "--font-sans",
+    display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Frontpage — Clean, Calm Feed Reader",
-  description:
-    "A professional, clutter-free RSS, Atom, and newsletter feed reader designed for comfortable, distraction-free reading with AI capabilities.",
-  manifest: "/manifest.json",
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "default",
-    title: "Frontpage",
-  },
+    title: "Frontpage — Clean, Calm Feed Reader",
+    description:
+        "A clutter-free RSS, Atom, and newsletter feed reader designed for comfortable, distraction-free reading with AI capabilities.",
+    manifest: "/manifest.json",
+    appleWebApp: {
+        capable: true,
+        statusBarStyle: "default",
+        title: "Frontpage",
+    },
 };
 
 export default function RootLayout({
-  children,
+    children,
 }: Readonly<{
-  children: React.ReactNode;
+    children: React.ReactNode;
 }>) {
-  return (
-    <html lang="en" className={`${outfit.variable} ${playfair.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-bg-primary text-text-primary">
-        <AppProvider>
-          <RegisterSW />
-          {children}
-        </AppProvider>
-      </body>
-    </html>
-  );
+    return (
+        <html
+            lang="en"
+            className={`${outfit.variable} ${playfair.variable} h-full antialiased`}
+            suppressHydrationWarning
+        >
+            <body
+                className="min-h-full flex flex-col bg-bg-primary text-text-primary"
+                suppressHydrationWarning
+            >
+                <AppProvider>
+                    <RegisterSW />
+                    {children}
+                </AppProvider>
+            </body>
+        </html>
+    );
 }
