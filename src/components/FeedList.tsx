@@ -2,7 +2,20 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useApp, FeedItem } from "@/context/AppContext";
-import { Search, CheckSquare, Bookmark, Eye, EyeOff, Calendar, User, ArrowRight } from "lucide-react";
+import {
+  Search,
+  CheckSquare,
+  Bookmark,
+  Eye,
+  EyeOff,
+  Calendar,
+  User,
+  ArrowRight,
+  LayoutList,
+  List,
+  LayoutGrid,
+  Columns
+} from "lucide-react";
 
 interface FeedListProps {
   onSelectItem: (item: FeedItem) => void;
@@ -13,6 +26,7 @@ export function FeedList({ onSelectItem, selectedItemId }: FeedListProps) {
   const {
     items,
     preferences,
+    updatePreferences,
     activeFeedId,
     activeCategoryId,
     activeFilter,
@@ -170,6 +184,58 @@ export function FeedList({ onSelectItem, selectedItemId }: FeedListProps) {
 
         {/* Filter Toolbar controls */}
         <div className="flex items-center gap-2">
+          {/* Layout Switcher */}
+          <div className="flex items-center border border-border rounded-md bg-bg-secondary p-0.5 select-none">
+            <button
+              onClick={() => updatePreferences({ layout: "standard" })}
+              className={`p-1 rounded-sm transition-all ${
+                preferences.layout === "standard"
+                  ? "bg-bg-tertiary text-accent"
+                  : "text-text-secondary hover:text-text-primary"
+              }`}
+              title="Standard list"
+              aria-label="Standard list layout"
+            >
+              <LayoutList className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => updatePreferences({ layout: "compact" })}
+              className={`p-1 rounded-sm transition-all ${
+                preferences.layout === "compact"
+                  ? "bg-bg-tertiary text-accent"
+                  : "text-text-secondary hover:text-text-primary"
+              }`}
+              title="Compact list"
+              aria-label="Compact list layout"
+            >
+              <List className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => updatePreferences({ layout: "cards" })}
+              className={`p-1 rounded-sm transition-all ${
+                preferences.layout === "cards"
+                  ? "bg-bg-tertiary text-accent"
+                  : "text-text-secondary hover:text-text-primary"
+              }`}
+              title="Card grid"
+              aria-label="Card grid layout"
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => updatePreferences({ layout: "split" })}
+              className={`p-1 rounded-sm transition-all ${
+                preferences.layout === "split"
+                  ? "bg-bg-tertiary text-accent"
+                  : "text-text-secondary hover:text-text-primary"
+              }`}
+              title="Split pane reader"
+              aria-label="Split pane layout"
+            >
+              <Columns className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
           {/* Search box */}
           <div className="relative flex-1 sm:flex-none">
             <span className="absolute inset-y-0 left-3 flex items-center text-text-tertiary">

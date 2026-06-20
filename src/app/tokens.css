@@ -1,99 +1,166 @@
+/* ============================================================
+   AWASH — Design Token System
+   Derived from: Awash River basin, Ethiopian Rift Valley geology
+   ============================================================ */
+
+/* --- Default: Light Theme --- */
 :root {
-  /* Warm Light Editorial Theme */
-  --color-bg-primary: #fdfcfb;
-  --color-bg-secondary: #f6f5f2;
-  --color-bg-tertiary: #ebeae4;
-  --color-surface: #ffffff;
-  --color-border: #e7e5e0;
-  --color-border-subtle: #f5f4f0;
+  /* --- Core Palette (Light) --- */
+  --color-basin:       #F5F1EA;  /* Near-white silt - primary light bg */
+  --color-stone:       #EDE8DF;  /* Warm stone - secondary surface */
+  --color-silt:        #E3DDD3;  /* Mid warm silt - cards, panels */
+  --color-sediment:    #C4BEB0;  /* Clay sediment - borders, dividers */
+  --color-clay:        #7A7468;  /* Muted clay - muted text, metadata */
+  --color-teff:        #3E3A34;  /* Deep roasted teff - body text */
+  --color-alabaster:   #1A1714;  /* Dark obsidian - headings, emphasis */
 
-  --color-text-primary: #1c1917;
-  --color-text-secondary: #57534e;
-  --color-text-tertiary: #a8a29e;
+  /* --- Accent / Water (Light) --- */
+  --color-awash:       #2E7060;  /* Deeper mineral teal for readable contrast */
+  --color-awash-light: #4A9E8C;  /* Lighter teal - hover states */
+  --color-awash-deep:  #1C473D;  /* Deepest teal - active states */
 
-  --color-accent: #b45309; /* Terracotta / Ochre editorial accent */
-  --color-accent-hover: #92400e;
-  --color-accent-subtle: #fef3c7;
+  /* --- Warm Accent / Afar (Light) --- */
+  --color-afar:        #C87941;  /* Ochre terracotta — secondary accent */
+  --color-afar-light:  #E09A68;  /* Lighter ochre — hover */
+  --color-afar-muted:  #8A5232;  /* Muted ochre */
 
-  --color-success: #15803d;
-  --color-warning: #b45309;
-  --color-error: #b91c1c;
+  /* --- Semantic --- */
+  --color-read:        var(--color-clay);
+  --color-unread:      var(--color-alabaster);
+  --color-bookmark:    var(--color-afar);
+  --color-tag:         var(--color-awash);
+  --color-error:       #B85C5C;
+  --color-success:     var(--color-awash);
 
-  --color-unread-indicator: #b45309;
+  /* --- Surfaces --- */
+  --surface-app:       var(--color-basin);
+  --surface-panel:     var(--color-stone);
+  --surface-card:      var(--color-silt);
+  --surface-overlay:   rgba(245, 241, 234, 0.95);
 
-  --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+  /* --- Typography Scale --- */
+  --text-xs:    0.75rem;   /* 12px */
+  --text-sm:    0.875rem;  /* 14px */
+  --text-base:  1rem;      /* 16px */
+  --text-lg:    1.125rem;  /* 18px */
+  --text-xl:    1.375rem;  /* 22px */
+  --text-2xl:   1.75rem;   /* 28px */
+  --text-3xl:   2.5rem;    /* 40px */
+  --text-fidel: 3.5rem;    /* 56px */
 
-  --text-xs: 0.6875rem;
-  --text-sm: 0.8125rem;
-  --text-base: 1rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.5625rem;
-  --text-2xl: 1.9375rem;
-  --text-3xl: 2.4375rem;
+  /* --- Font Families --- */
+  --font-display:  'Bela Bereka', 'Fraunces', Georgia, serif;
+  --font-body:     'Loga Comic', 'Inter', system-ui, sans-serif;
+  --font-ethiopic: 'Bela Bereka', 'Noto Serif Ethiopic', serif;
+  --font-mono:     'JetBrains Mono', 'Fira Code', monospace;
 
-  --leading-tight: 1.2;
-  --leading-snug: 1.3;
-  --leading-normal: 1.4;
-  --leading-relaxed: 1.45;
-  --leading-loose: 1.55;
-
-  --font-regular: 400;
-  --font-medium: 500;
-  --font-semibold: 600;
-  --font-bold: 700;
-
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.25rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
+  /* --- Spacing --- */
+  --space-1:  0.25rem;
+  --space-2:  0.5rem;
+  --space-3:  0.75rem;
+  --space-4:  1rem;
+  --space-5:  1.25rem;
+  --space-6:  1.5rem;
+  --space-8:  2rem;
   --space-10: 2.5rem;
   --space-12: 3rem;
   --space-16: 4rem;
   --space-20: 5rem;
 
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
+  /* --- Radii --- */
+  --radius-sm:   2px;
+  --radius-md:   4px;
+  --radius-lg:   8px;
+  --radius-xl:   12px;
   --radius-full: 9999rem;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.06), 0 4px 6px -4px rgba(0, 0, 0, 0.03);
+  /* --- Borders --- */
+  --border-subtle:   1px solid var(--color-sediment);
+  --border-emphasis: 1px solid var(--color-awash);
+  --border-accent:   1px solid var(--color-afar);
 
-  --sidebar-width: 16.25rem;
-  --content-max-width: 45rem;
-  --feed-max-width: 60rem;
-  --page-max-width: 80rem;
+  /* --- Shadows --- */
+  --shadow-sm:      0 1px 2px rgba(0,0,0,0.03);
+  --shadow-md:      0 4px 6px -1px rgba(0,0,0,0.04), 0 2px 4px -2px rgba(0,0,0,0.02);
+  --shadow-lg:      0 10px 15px -3px rgba(0,0,0,0.05), 0 4px 6px -4px rgba(0,0,0,0.02);
+  --shadow-card:    0 1px 3px rgba(0,0,0,0.05);
+  --shadow-panel:   0 4px 16px rgba(0,0,0,0.08);
+  --shadow-overlay: 0 8px 32px rgba(0,0,0,0.1);
+
+  /* --- Transitions --- */
+  --transition-fast:   120ms ease;
+  --transition-base:   220ms ease;
+  --transition-slow:   380ms ease;
+
+  /* --- Semantic Mappings for compatibility with standard Tailwind config --- */
+  --color-bg-primary:    var(--color-basin);
+  --color-bg-secondary:  var(--color-stone);
+  --color-bg-tertiary:   var(--color-silt);
+  --color-surface:       var(--color-stone);
+  --color-border:        var(--color-sediment);
+  --color-border-subtle: var(--color-silt);
+
+  --color-text-primary:   var(--color-teff);
+  --color-text-secondary: var(--color-clay);
+  --color-text-tertiary:  var(--color-clay);
+
+  --color-accent:         var(--color-awash);
+  --color-accent-hover:   var(--color-awash-light);
+  --color-accent-subtle:  rgba(46, 112, 96, 0.12);
+
+  --color-unread-indicator: var(--color-awash);
 }
 
+/* --- Dark Theme --- */
 .dark {
-  /* Obsidian Dark Editorial Theme */
-  --color-bg-primary: #0c0a09;
-  --color-bg-secondary: #1c1917;
-  --color-bg-tertiary: #292524;
-  --color-surface: #1c1917;
-  --color-border: #44403c;
-  --color-border-subtle: #292524;
+  /* --- Core Palette (Dark) --- */
+  --color-basin:       #121212;  /* Matte Ashy Black — primary dark bg */
+  --color-stone:       #1C1C1C;  /* Dark Stone — secondary surface */
+  --color-silt:        #262626;  /* Silt Grey — cards, panels */
+  --color-sediment:    #333333;  /* Ash Sediment — borders, dividers */
+  --color-clay:        #8E8E8E;  /* Clay Grey — muted text, meta */
+  --color-teff:        #D6D6D6;  /* Teff Straw — body text */
+  --color-alabaster:   #F5F5F5;  /* Alabaster White — headings, emphasis */
 
-  --color-text-primary: #f5f4f0;
-  --color-text-secondary: #a8a29e;
-  --color-text-tertiary: #78716c;
+  /* --- Accent / Water (Dark) --- */
+  --color-awash:       #4A9E8C;  /* Mineral teal — primary brand accent */
+  --color-awash-light: #72C4B0;  /* Lighter teal — hover states */
+  --color-awash-deep:  #2E7060;  /* Deeper teal — active states */
 
-  --color-accent: #f59e0b;
-  --color-accent-hover: #d97706;
-  --color-accent-subtle: #292524;
+  /* --- Warm Accent / Afar (Dark) --- */
+  --color-afar:        #C87941;  /* Ochre terracotta — secondary accent */
+  --color-afar-light:  #E09A68;  /* Lighter ochre — hover */
+  --color-afar-muted:  #8A5232;  /* Muted ochre */
 
-  --color-success: #22c55e;
-  --color-warning: #f59e0b;
-  --color-error: #ef4444;
+  /* --- Surfaces --- */
+  --surface-app:       var(--color-basin);
+  --surface-panel:     var(--color-stone);
+  --surface-card:      var(--color-silt);
+  --surface-overlay:   rgba(18, 18, 18, 0.95);
 
-  --color-unread-indicator: #f59e0b;
+  /* --- Shadows --- */
+  --shadow-sm:      0 1px 2px rgba(0,0,0,0.4);
+  --shadow-md:      0 4px 6px -1px rgba(0,0,0,0.5), 0 2px 4px -2px rgba(0,0,0,0.4);
+  --shadow-lg:      0 10px 15px -3px rgba(0,0,0,0.6), 0 4px 6px -4px rgba(0,0,0,0.4);
+  --shadow-card:    0 1px 3px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.5);
+  --shadow-panel:   0 4px 16px rgba(0,0,0,0.5);
+  --shadow-overlay: 0 8px 32px rgba(0,0,0,0.7);
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6), 0 4px 6px -4px rgba(0, 0, 0, 0.4);
+  /* --- Semantic Mappings for compatibility with standard Tailwind config --- */
+  --color-bg-primary:    var(--color-basin);
+  --color-bg-secondary:  var(--color-stone);
+  --color-bg-tertiary:   var(--color-silt);
+  --color-surface:       var(--color-stone);
+  --color-border:        var(--color-sediment);
+  --color-border-subtle: var(--color-silt);
+
+  --color-text-primary:   var(--color-teff);
+  --color-text-secondary: var(--color-clay);
+  --color-text-tertiary:  var(--color-clay);
+
+  --color-accent:         var(--color-awash);
+  --color-accent-hover:   var(--color-awash-light);
+  --color-accent-subtle:  rgba(74, 158, 140, 0.12);
+
+  --color-unread-indicator: var(--color-awash);
 }

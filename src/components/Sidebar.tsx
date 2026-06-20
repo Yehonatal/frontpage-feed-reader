@@ -20,7 +20,7 @@ import {
   X,
   ChevronDown,
   ChevronRight,
-  Sparkles,
+  Cpu,
   BookOpen,
   Bookmark,
   Mail,
@@ -269,8 +269,8 @@ export function Sidebar({ activeSection, setActiveSection, onOpenNewsletterSim }
       {/* Top Section */}
       <div className="flex flex-col flex-1 overflow-y-auto px-4 py-6">
         {/* App Title */}
-        <div className="flex items-center justify-between mb-8">
-          <span className="font-bold text-accent tracking-tight text-lg">Frontpage</span>
+        <div className="flex items-center justify-between mb-6 pb-3 border-b border-accent/25">
+          <span className="font-serif text-xl font-bold text-accent select-none">አዋሽ</span>
           <button
             onClick={() => refreshFeeds()}
             disabled={refreshing}
@@ -776,8 +776,8 @@ export function Sidebar({ activeSection, setActiveSection, onOpenNewsletterSim }
 
             {/* AI Config */}
             <form onSubmit={handleSaveAISettings} className="flex flex-col gap-4">
-              <h3 className="text-xs font-semibold tracking-wider uppercase text-accent flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" /> Bring Your Own AI Key
+              <h3 className="text-xs font-semibold tracking-wider uppercase text-accent flex items-center gap-1.5 font-sans">
+                <Cpu className="w-3.5 h-3.5" /> Bring Your Own AI Key
               </h3>
               <p className="text-[11px] text-text-secondary leading-relaxed">
                 Connect directly to OpenAI, Anthropic, or Google Gemini. Keys are saved securely in your browser's local storage and are never uploaded to our server database.
@@ -842,13 +842,13 @@ export function Sidebar({ activeSection, setActiveSection, onOpenNewsletterSim }
               )}
 
               {/* Layout and Theme preferences */}
-              <h3 className="text-xs font-semibold tracking-wider uppercase text-accent border-t border-border pt-4 mt-2">
-                UI & Layout Preferences
+              <h3 className="text-xs font-semibold tracking-wider uppercase text-accent border-t border-border pt-4 mt-2 font-sans">
+                Visual Preferences
               </h3>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1">
                   <label className="text-xs font-semibold text-text-secondary">Visual Theme</label>
-                  <div className="flex gap-1 border border-border rounded p-0.5 bg-bg-primary">
+                  <div className="flex gap-1 border border-border rounded p-0.5 bg-bg-primary max-w-xs">
                     <button
                       type="button"
                       onClick={() => updatePreferences({ theme: "light" })}
@@ -877,19 +877,6 @@ export function Sidebar({ activeSection, setActiveSection, onOpenNewsletterSim }
                       <Laptop className="w-3 h-3" /> Auto
                     </button>
                   </div>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-text-secondary">Feed Layout</label>
-                  <select
-                    value={preferences.layout}
-                    onChange={(e) => updatePreferences({ layout: e.target.value as any })}
-                    className="border border-border rounded px-3 py-1.5 text-xs bg-bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                  >
-                    <option value="standard">Standard list</option>
-                    <option value="compact">Compact list</option>
-                    <option value="cards">Card grid</option>
-                    <option value="split">Split pane reader</option>
-                  </select>
                 </div>
               </div>
 

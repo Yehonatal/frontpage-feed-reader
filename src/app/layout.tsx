@@ -1,54 +1,60 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Outfit } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/context/AppContext";
 import { RegisterSW } from "@/components/RegisterSW";
 
-const playfair = Playfair_Display({
-    subsets: ["latin"],
-    variable: "--font-serif",
-    display: "swap",
-    style: ["normal", "italic"],
-});
-
-const outfit = Outfit({
-    subsets: ["latin"],
-    variable: "--font-sans",
-    display: "swap",
-});
-
 export const metadata: Metadata = {
-    title: "Frontpage — Clean, Calm Feed Reader",
-    description:
-        "A clutter-free RSS, Atom, and newsletter feed reader designed for comfortable, distraction-free reading with AI capabilities.",
-    manifest: "/manifest.json",
-    appleWebApp: {
-        capable: true,
-        statusBarStyle: "default",
-        title: "Frontpage",
-    },
+  title: {
+    default: 'አዋሽ · Awash',
+    template: '%s · Awash',
+  },
+  description:
+    'Every stream, one basin. Awash consolidates RSS feeds, Atom sources, and email newsletters into one private, tracker-free reading environment.',
+  keywords: [
+    'RSS reader', 'feed aggregator', 'Amharic', 'Ethiopic', 'fidel-tools', 'newsletter',
+  ],
+  authors: [{ name: 'Yehonatal' }],
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Awash",
+  },
+  openGraph: {
+    title: 'አዋሽ · Awash',
+    description: 'Every stream, one basin.',
+    siteName: 'Awash',
+    locale: 'am_ET',
+    alternateLocale: 'en_US',
+    type: 'website',
+  },
+  icons: {
+    icon: '/favicon.svg',
+    apple: '/apple-touch-icon.png',
+  },
 };
 
 export default function RootLayout({
-    children,
+  children,
 }: Readonly<{
-    children: React.ReactNode;
+  children: React.ReactNode;
 }>) {
-    return (
-        <html
-            lang="en"
-            className={`${outfit.variable} ${playfair.variable} h-full antialiased`}
-            suppressHydrationWarning
-        >
-            <body
-                className="min-h-full flex flex-col bg-bg-primary text-text-primary"
-                suppressHydrationWarning
-            >
-                <AppProvider>
-                    <RegisterSW />
-                    {children}
-                </AppProvider>
-            </body>
-        </html>
-    );
+  return (
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Inter:wght@400;500;600&family=Noto+Serif+Ethiopic:wght@400;600;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="min-h-full flex flex-col bg-bg-primary text-text-primary" suppressHydrationWarning>
+        <AppProvider>
+          <RegisterSW />
+          {children}
+        </AppProvider>
+      </body>
+    </html>
+  );
 }

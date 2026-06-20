@@ -7,14 +7,14 @@ import {
   Eye,
   EyeOff,
   ExternalLink,
-  Sparkles,
   ChevronLeft,
   BookOpen,
   Calendar,
   User,
   Clock,
   Check,
-  AlertCircle
+  AlertCircle,
+  Cpu
 } from "lucide-react";
 
 interface ArticleReaderProps {
@@ -376,7 +376,7 @@ export function ArticleReader({ item, onClose }: ArticleReaderProps) {
       {/* Reader Scrollable Workspace */}
       <div className="flex-1 overflow-y-auto px-8 py-10 max-w-container-content mx-auto w-full">
         {/* Article Metadata */}
-        <div className="flex flex-col gap-4 border-b border-border pb-6 mb-8">
+        <div className="flex flex-col gap-4">
           <h2 className="font-serif text-xl md:text-xl font-bold tracking-tight text-text-primary leading-tight">
             {item.title}
           </h2>
@@ -408,40 +408,39 @@ export function ArticleReader({ item, onClose }: ArticleReaderProps) {
             <button
               onClick={handleGenerateSummary}
               disabled={loadingSummary}
-              className="px-3 py-1.5 bg-bg-secondary hover:bg-bg-tertiary border border-border text-xs font-semibold rounded flex items-center gap-1.5 transition-colors disabled:opacity-60 text-text-secondary"
+              className="px-3 py-1 border border-text-secondary/35 text-[10px] uppercase tracking-wider font-bold rounded-sm bg-bg-secondary hover:bg-bg-primary hover:border-accent hover:text-accent transition-all active:scale-[0.98] disabled:opacity-50"
             >
-              <Sparkles className="w-3.5 h-3.5 text-accent" />
-              <span>{loadingSummary ? "Summarizing..." : "Summarize Article"}</span>
+              <span>{loadingSummary ? "Extracting..." : "Extract Digest"}</span>
             </button>
 
             <button
               onClick={handleGenerateTags}
               disabled={loadingTags}
-              className="px-3 py-1.5 bg-bg-secondary hover:bg-bg-tertiary border border-border text-xs font-semibold rounded flex items-center gap-1.5 transition-colors disabled:opacity-60 text-text-secondary"
+              className="px-3 py-1 border border-text-secondary/35 text-[10px] uppercase tracking-wider font-bold rounded-sm bg-bg-secondary hover:bg-bg-primary hover:border-accent hover:text-accent transition-all active:scale-[0.98] disabled:opacity-50"
             >
-              <Sparkles className="w-3.5 h-3.5 text-accent" />
-              <span>{loadingTags ? "Tagging..." : "Auto-Tag Topics"}</span>
+              <span>{loadingTags ? "Indexing..." : "Index Topics"}</span>
             </button>
 
             <button
               onClick={handleSuggestCategory}
               disabled={loadingCatSuggestion}
-              className="px-3 py-1.5 bg-bg-secondary hover:bg-bg-tertiary border border-border text-xs font-semibold rounded flex items-center gap-1.5 transition-colors disabled:opacity-60 text-text-secondary"
+              className="px-3 py-1 border border-text-secondary/35 text-[10px] uppercase tracking-wider font-bold rounded-sm bg-bg-secondary hover:bg-bg-primary hover:border-accent hover:text-accent transition-all active:scale-[0.98] disabled:opacity-50"
             >
-              <Sparkles className="w-3.5 h-3.5 text-accent" />
-              <span>{loadingCatSuggestion ? "Analyzing Feed..." : "Suggest Category"}</span>
+              <span>{loadingCatSuggestion ? "Classifying..." : "Classify Feed"}</span>
             </button>
           </div>
         </div>
 
+        <hr className="rift-divider" />
+
         {/* AI Action Box Display */}
         {(aiSummary || aiTags || aiCategorySuggestion) && (
-          <div className="flex flex-col gap-4 bg-accent-subtle/50 border border-accent/20 rounded-lg p-5 mb-8 text-xs text-text-secondary">
+          <div className="flex flex-col gap-4 bg-bg-secondary border border-border rounded-md p-5 mb-8 text-xs text-text-secondary">
             {/* AI Summary */}
             {aiSummary && (
               <div className="flex flex-col gap-2">
-                <div className="font-semibold text-accent flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5" /> AI Summary
+                <div className="font-bold text-accent uppercase tracking-wider text-[10px] flex items-center gap-1.5">
+                  <BookOpen className="w-3.5 h-3.5" /> Executive Digest
                 </div>
                 <p className="leading-relaxed font-sans">{aiSummary}</p>
               </div>
@@ -518,7 +517,7 @@ export function ArticleReader({ item, onClose }: ArticleReaderProps) {
             aria-labelledby="reader-ai-modal-title"
           >
             <h3 id="reader-ai-modal-title" className="font-serif font-bold text-base text-text-primary border-b border-border pb-2 flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-accent" aria-hidden="true" /> AI Key Required
+              <Cpu className="w-4 h-4 text-accent" aria-hidden="true" /> AI Engine Key Required
             </h3>
             <p className="text-xs text-text-secondary leading-relaxed">
               To summarize articles, tag topics, and suggest categories, enter your API key. 

@@ -290,12 +290,16 @@ export default function Home() {
 }
 
 function PrintingPressLoader() {
+  const { preferences } = useApp();
+  const themeClass = preferences.theme === "dark" ? "dark bg-bg-primary" : "bg-bg-primary";
+  const contrastClass = preferences.highContrast ? "theme-high-contrast" : "";
+
   const messages = [
-    "Inking the printing press...",
-    "Typesetting reader columns...",
-    "Stripping tracking scripts...",
-    "Aligning margin templates...",
-    "Binding local storage ledger..."
+    "ፍሰቶችን ወደ ተፋሰሱ እየሳብን ነው...",
+    "Gathering water streams...",
+    "Typesetting reading basin...",
+    "Filtering content minerals...",
+    "Cleansing digital tracking pixels..."
   ];
   
   const [index, setIndex] = useState(0);
@@ -308,22 +312,22 @@ function PrintingPressLoader() {
   }, []);
   
   return (
-    <div className="flex-1 flex flex-col items-center justify-center bg-bg-primary text-text-primary min-h-screen select-none transition-colors duration-300">
+    <div className={`flex-1 flex flex-col items-center justify-center text-text-primary min-h-screen select-none transition-colors duration-300 ${themeClass} ${contrastClass}`}>
       <div className="flex flex-col items-center gap-6">
         
-        {/* Vintage Printing Block */}
-        <div className="border-double border-4 border-text-primary w-20 h-20 flex items-center justify-center relative overflow-hidden bg-bg-secondary/40 shadow-sm">
-          <span className="font-serif text-5xl font-black tracking-tighter text-text-primary animate-ink-press select-none">
-            F
+        {/* Vintage Basin Block */}
+        <div className="border-double border-4 border-text-primary w-24 h-24 flex items-center justify-center relative overflow-hidden bg-bg-secondary/40 shadow-sm rounded-lg">
+          {/* Wave animation filling the background */}
+          <div className="absolute bottom-0 left-0 right-0 bg-accent/20 animate-basin-liquid w-full" />
+          <span className="font-serif text-6xl font-black text-accent select-none z-10 animate-pulse">
+            አ
           </span>
-          {/* Simulated ink roll indicator line */}
-          <div className="absolute top-0 bottom-0 w-0.5 bg-accent/40 animate-ink-roller" />
         </div>
 
         {/* Text descriptions */}
         <div className="flex flex-col items-center gap-1.5 text-center">
-          <span className="font-serif text-xs tracking-[0.35em] font-bold uppercase text-text-primary">
-            Frontpage
+          <span className="font-serif text-sm tracking-[0.2em] font-bold uppercase text-text-primary">
+            አዋሽ · Awash
           </span>
           <div className="text-[10px] text-text-tertiary font-serif italic h-4 flex items-center justify-center">
             {messages[index]}

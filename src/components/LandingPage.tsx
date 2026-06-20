@@ -4,7 +4,6 @@ import React, { useState, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
 import { authClient } from "@/lib/auth-client";
 import { 
-  Sparkles, 
   Mail, 
   BookOpen, 
   ChevronRight, 
@@ -180,10 +179,9 @@ export function LandingPage() {
       
       {/* Newspaper Top Bar Header */}
       <header className="border-b border-border bg-bg-secondary/40 backdrop-blur-xs w-full relative z-20">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-8 py-4 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-            <Newspaper className="w-4 h-4 sm:w-5 sm:h-5 text-accent" />
-            <span className="text-[10px] sm:text-xs uppercase tracking-widest font-bold">FRONTPAGE LITERATURE</span>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-4 flex items-center justify-between gap-4">
+          <div className="flex items-center flex-shrink-0 select-none">
+            <span className="font-serif text-lg font-bold text-accent">አዋሽ</span>
           </div>
           <div className="flex items-center gap-3 sm:gap-6">
             <button
@@ -209,22 +207,24 @@ export function LandingPage() {
       </header>
 
       {/* Main Newspaper Layout */}
-      <main className="max-w-6xl mx-auto w-full px-6 md:px-8 py-10 flex flex-col gap-8 relative z-10">
+      <main className="max-w-7xl mx-auto w-full px-6 md:px-8 py-10 flex flex-col gap-8 relative z-10">
         
         {/* Print Masthead Block */}
         <div className="border-t-4 border-b-4 border-text-primary border-double py-6 text-center select-none">
           <div className="flex justify-between items-center text-[10px] uppercase font-bold tracking-wider text-text-secondary px-2">
             <div>VOL. I — NO. IV</div>
-            <div className="hidden md:block">ALABASTER PRINT EDITION</div>
+            <div className="hidden md:block">FIDEL TOOLS PRINT EDITION</div>
             <div>{formattedDate.toUpperCase()}</div>
           </div>
 
-          <h1 className="font-serif text-6xl md:text-8xl font-black tracking-tight text-center my-6">
-            FRONTPAGE
+          <h1 className="font-serif text-6xl md:text-8xl font-black tracking-tight text-center my-6 flex flex-col md:flex-row items-center justify-center gap-2 md:gap-6 select-none">
+            <span className="text-accent">አዋሽ</span>
+            <span className="hidden md:inline text-text-secondary/30 font-light font-sans text-5xl">|</span>
+            <span className="text-text-primary tracking-tight font-serif italic">Awash</span>
           </h1>
 
           <div className="border-t border-border pt-4 text-xs font-serif italic text-text-secondary">
-            "A calm, distraction-free environment compiled for slow reading and personal intelligence."
+            "ሁሉም ፍሰቶች፣ አንድ ተፋሰስ · Every stream, one basin."
           </div>
         </div>
 
@@ -245,7 +245,7 @@ export function LandingPage() {
             </p>
 
             <p className="font-serif text-sm leading-relaxed text-text-secondary">
-              Frontpage parses raw RSS, Atom, and Substack newsletters into unified plain text. All scripts, inline tracking pixels, and sticky headers are stripped before layout injection. Your data and private AI keys stay in your browser. No middleman.
+              Awash parses raw RSS, Atom, and Substack newsletters into unified plain text. All scripts, inline tracking pixels, and sticky headers are stripped before layout injection. Your data and private AI keys stay in your browser. No middleman.
             </p>
 
             {/* Vintage Subscription Tickets */}
@@ -462,13 +462,13 @@ export function LandingPage() {
                         disabled={aiRunning}
                         className="w-full py-2 bg-accent hover:bg-accent-hover text-white text-[10px] uppercase tracking-wider font-bold rounded flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
                       >
-                        <Sparkles className="w-3.5 h-3.5" /> {aiRunning ? "AI analyzing..." : "Run Local Summarizer"}
+                        <Cpu className="w-3.5 h-3.5" /> {aiRunning ? "AI analyzing..." : "Run Local Summarizer"}
                       </button>
 
                       {aiResultText && (
                         <div className="bg-bg-secondary/30 border border-border rounded p-3 font-mono text-[9px] leading-relaxed">
                           <div className="font-bold text-accent mb-1 flex items-center gap-1">
-                            <Sparkles className="w-3 h-3" /> Output summary:
+                            <Cpu className="w-3 h-3" /> Output summary:
                           </div>
                           <p>{aiResultText}</p>
                         </div>
@@ -516,8 +516,8 @@ export function LandingPage() {
 
       {/* Footer */}
       <footer className="py-8 text-center text-[10px] uppercase tracking-wider text-text-secondary bg-bg-secondary w-full relative z-20">
-        <div className="max-w-6xl mx-auto px-6 md:px-8">
-          © {new Date().getFullYear()} Frontpage Publication. Developed to specifications.
+        <div className="max-w-7xl mx-auto px-6 md:px-8">
+          © {new Date().getFullYear()} Awash Publication. Developed to specifications.
         </div>
       </footer>
 
@@ -548,7 +548,7 @@ export function LandingPage() {
               ✕
             </button>
             <h2 id="auth-modal-title" className="text-xl font-bold tracking-tight text-center font-serif">
-              {authMode === "signin" ? "Sign In to Frontpage" : "Create Account"}
+              {authMode === "signin" ? "Sign In to Awash" : "Create Account"}
             </h2>
             {error && (
               <div className="bg-error/10 border border-error/20 text-error text-xs p-3 rounded">
@@ -613,7 +613,7 @@ export function LandingPage() {
             <div className="text-center text-xs text-text-secondary border-t border-border pt-4">
               {authMode === "signin" ? (
                 <>
-                  New to Frontpage?{" "}
+                  New to Awash?{" "}
                   <button
                     onClick={() => {
                       setAuthMode("signup");

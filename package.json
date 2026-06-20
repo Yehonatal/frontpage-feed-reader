@@ -1,6 +1,7 @@
 {
-  "name": "next-app-temp",
+  "name": "awash",
   "version": "0.1.0",
+  "description": "Your content basin. RSS, Atom, and newsletters — one place, no noise.",
   "private": true,
   "scripts": {
     "dev": "next dev",

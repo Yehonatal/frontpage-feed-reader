@@ -144,7 +144,7 @@ export function AnalyticsView() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `frontpage-reading-export-${Date.now()}.json`;
+    link.download = `awash-reading-export-${Date.now()}.json`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -167,7 +167,7 @@ export function AnalyticsView() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `frontpage-reading-export-${Date.now()}.csv`;
+    link.download = `awash-reading-export-${Date.now()}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -175,8 +175,8 @@ export function AnalyticsView() {
   // Color intensities for heatmap squares
   const getHeatmapColor = (count: number) => {
     if (count === 0) return "bg-bg-tertiary";
-    if (count === 1) return "bg-accent/30";
-    if (count === 2) return "bg-accent/50";
+    if (count === 1) return "bg-accent/20";
+    if (count === 2) return "bg-accent/40";
     if (count === 3) return "bg-accent/70";
     return "bg-accent";
   };
@@ -184,75 +184,67 @@ export function AnalyticsView() {
   return (
     <div className="flex-1 overflow-y-auto bg-bg-primary p-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-6 border-b border-border mb-8 gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 border-b border-border mb-8 gap-4">
         <div>
-          <h1 className="font-serif text-xl font-bold tracking-tight text-text-primary">
-            Reading Analytics Dashboard
+          <h1 className="font-serif text-2xl font-bold tracking-tight text-text-primary">
+            Reading Basin Analytics
           </h1>
-          <p className="text-xs text-text-tertiary">
-            Analyze your reading habits, streaks, and source distributions.
+          <p className="text-xs text-text-secondary mt-1 font-serif italic">
+            Monitoring the flow and minerals of your content streams.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             onClick={handleExportCSV}
-            className="px-3 py-1.5 border border-border rounded text-xs font-semibold hover:bg-bg-tertiary text-text-secondary transition-colors flex items-center gap-1.5"
+            className="px-3 py-1 border border-text-secondary/35 text-[10px] uppercase tracking-wider font-bold rounded-sm bg-bg-secondary hover:bg-bg-primary hover:border-accent hover:text-accent transition-all active:scale-[0.98]"
           >
-            <Download className="w-3.5 h-3.5" /> CSV Export
+            CSV Export
           </button>
           <button
             onClick={handleExportJSON}
-            className="px-3 py-1.5 bg-accent hover:bg-accent-hover text-white border border-accent rounded text-xs font-semibold transition-colors flex items-center gap-1.5"
+            className="px-3 py-1 border border-accent text-[10px] uppercase tracking-wider font-bold rounded-sm bg-accent hover:bg-accent-hover text-white transition-all active:scale-[0.98]"
           >
-            <Download className="w-3.5 h-3.5" /> JSON Export
+            JSON Export
           </button>
         </div>
       </div>
 
       {/* Grid: Stat cards */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-6 mb-8">
-        <div className="bg-surface p-5 border border-border rounded-lg shadow-sm flex items-center gap-4">
-          <div className="w-10 h-10 rounded-full bg-accent-subtle text-accent flex items-center justify-center">
-            <BookOpen className="w-5 h-5" />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-[10px] uppercase font-bold text-text-tertiary tracking-wider">Total Read</span>
-            <span className="text-xl font-bold text-text-primary">{stats.totalRead}</span>
+        <div className="bg-bg-secondary p-5 border border-border rounded-md hover:border-accent/40 transition-all duration-300 flex flex-col justify-between select-none">
+          <span className="text-[10px] uppercase font-bold text-text-secondary tracking-wider">Total Read</span>
+          <div className="flex items-baseline gap-1 mt-2">
+            <span className="text-3xl font-black text-accent font-serif">{stats.totalRead}</span>
+            <span className="text-[10px] uppercase tracking-wider text-text-tertiary font-bold font-sans">articles</span>
           </div>
         </div>
 
-        <div className="bg-surface p-5 border border-border rounded-lg shadow-sm flex items-center gap-4">
-          <div className="w-10 h-10 rounded-full bg-success/10 text-success flex items-center justify-center">
-            <Flame className="w-5 h-5" />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-[10px] uppercase font-bold text-text-tertiary tracking-wider">Reading Streak</span>
-            <span className="text-xl font-bold text-text-primary">{stats.streak} Days</span>
+        <div className="bg-bg-secondary p-5 border border-border rounded-md hover:border-accent/40 transition-all duration-300 flex flex-col justify-between select-none">
+          <span className="text-[10px] uppercase font-bold text-text-secondary tracking-wider">Reading Streak</span>
+          <div className="flex items-baseline gap-1 mt-2">
+            <span className="text-3xl font-black text-accent font-serif">{stats.streak}</span>
+            <span className="text-[10px] uppercase tracking-wider text-text-tertiary font-bold font-sans">days active</span>
           </div>
         </div>
 
-        <div className="bg-surface p-5 border border-border rounded-lg shadow-sm flex items-center gap-4">
-          <div className="w-10 h-10 rounded-full bg-warning/10 text-warning flex items-center justify-center">
-            <Clock className="w-5 h-5" />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-[10px] uppercase font-bold text-text-tertiary tracking-wider">Freshness Index</span>
-            <span className="text-xl font-bold text-text-primary">
+        <div className="bg-bg-secondary p-5 border border-border rounded-md hover:border-accent/40 transition-all duration-300 flex flex-col justify-between select-none">
+          <span className="text-[10px] uppercase font-bold text-text-secondary tracking-wider">Freshness Index</span>
+          <div className="flex items-baseline gap-1 mt-2">
+            <span className="text-3xl font-black text-accent font-serif">
               {stats.avgFreshnessHours ? `${stats.avgFreshnessHours}h` : "N/A"}
             </span>
+            <span className="text-[10px] uppercase tracking-wider text-text-tertiary font-bold font-sans">avg age</span>
           </div>
         </div>
 
-        <div className="bg-surface p-5 border border-border rounded-lg shadow-sm flex items-center gap-4">
-          <div className="w-10 h-10 rounded-full bg-bg-tertiary text-text-secondary flex items-center justify-center">
-            <BarChart2 className="w-5 h-5" />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-[10px] uppercase font-bold text-text-tertiary tracking-wider">Saved ratio</span>
-            <span className="text-xl font-bold text-text-primary">
+        <div className="bg-bg-secondary p-5 border border-border rounded-md hover:border-accent/40 transition-all duration-300 flex flex-col justify-between select-none">
+          <span className="text-[10px] uppercase font-bold text-text-secondary tracking-wider">Saved Ratio</span>
+          <div className="flex items-baseline gap-1 mt-2">
+            <span className="text-3xl font-black text-accent font-serif">
               {stats.totalItems > 0 ? `${Math.round((stats.totalSaved / stats.totalItems) * 100)}%` : "0%"}
             </span>
+            <span className="text-[10px] uppercase tracking-wider text-text-tertiary font-bold font-sans">saved</span>
           </div>
         </div>
       </div>

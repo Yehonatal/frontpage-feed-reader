@@ -1,19 +1,23 @@
-# Frontpage
+# አዋሽ — Awash
 
-A privacy-first, distraction-free content aggregator that consolidates your RSS feeds, Atom feeds, and email newsletters into a beautifully typeset editorial dashboard.
+> *Every stream, one basin.* / *ሁሉም ፍሰቶች፣ አንድ ተፋሰስ።*
 
-![Frontpage Preview](./preview.png)
+![Awash Preview](./preview.png)
+
+The Awash River is the only major river in Ethiopia that stays entirely within the country — it flows through the heart of the land and empties into a closed, self-contained basin. This app works the same way.
+
+Awash consolidates your RSS feeds, Atom sources, and email newsletters into one private reading basin. No trackers. No noise. Your content, your basin.
 
 ---
 
 ## Features
 
-- **Ethiopic Editorial Minimalism**: A print-inspired design language utilizing warm alabaster themes, elegant serif/sans typography pairings, custom scrollbars, and double borders.
-- **Tracker-Stripping Ingest**: Strips tracking pixels, iframe embeds, cookie nodes, inline stylesheet overrides, and tracking parameters from incoming newsletter/XML feeds.
-- **Four Layout Modes**: Toggles between Standard list, Compact list, Card grid, and Split Pane viewports dynamically.
-- **Local AI Engine (BYOK)**: Runs summaries, keyword tagging, and smart categorization directly from the client browser using your own OpenAI, Anthropic, or Gemini API keys.
-- **Zero-barrier Guest Sandbox**: Explore a pre-seeded environment with 19 active RSS feeds across 5 technology categories using a local-first browser cache.
-- **Offline Sync Queue**: Queues bookmarks and read/unread updates locally when offline and synchronizes them sequentially when reconnecting.
+- **Tracker-stripped Ingestion** — removes pixels, iframes, and tracking params at ingest
+- **Four Layout Modes** — list, compact, card grid, split pane
+- **Local AI Lens (BYOK)** — summaries, tags, and categorization run in your browser
+- **Offline-first Sync Queue** — reads from your local basin when offline
+- **Zero-barrier Sandbox** — 19 pre-seeded feeds, no account required
+- **Ethiopic Editorial Design** — geology-inspired colors (basalt, teff, clay, silt, ochre) utilizing Bela Bereka and Loga Comic typefaces
 
 ---
 
@@ -23,8 +27,7 @@ A privacy-first, distraction-free content aggregator that consolidates your RSS 
 - **Database**: Neon Serverless PostgreSQL
 - **ORM**: Drizzle ORM
 - **Authentication**: Better Auth
-- **Styling**: Tailwind CSS v4, CSS custom property themes (`tokens.css`)
-- **Feed Parser**: RSS-Parser
+- **Styling**: Tailwind CSS v4, custom geological property themes (`tokens.css`)
 
 ---
 
@@ -39,8 +42,8 @@ A privacy-first, distraction-free content aggregator that consolidates your RSS 
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/your-username/frontpage-feed-reader.git
-   cd frontpage-feed-reader
+   git clone https://github.com/Yehonatal/awash.git
+   cd awash
    ```
 
 2. **Install dependencies**
@@ -66,16 +69,6 @@ A privacy-first, distraction-free content aggregator that consolidates your RSS 
    npm run dev
    ```
    Open [http://localhost:3000](http://localhost:3000) in your browser.
-
----
-
-## Environment Variables
-
-| Variable | Description |
-|----------|------------|
-| `DATABASE_URL` | PostgreSQL connection string |
-| `BETTER_AUTH_SECRET` | Secret key used by Better Auth to encrypt user sessions |
-| `BETTER_AUTH_URL` | Base canonical URL of the application |
 
 ---
 
