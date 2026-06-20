@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 @import "./tokens.css";
 
 /* Local Font Loading */
@@ -246,4 +247,101 @@ h1:lang(am), h2:lang(am), h3:lang(am), h4:lang(am), h5:lang(am), h6:lang(am),
 
 .animate-basin-liquid {
   animation: basin-liquid 5s ease-in-out infinite alternate;
+}
+
+/* Data Wire packet animations */
+@keyframes data-packet {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -6000;
+  }
+}
+
+/* Smooth global transitions for theme switches on background, text, and border colors */
+html,
+body,
+div,
+header,
+main,
+section,
+article,
+aside,
+button,
+span,
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  transition: background-color 1.2s cubic-bezier(0.25, 1, 0.5, 1), 
+              color 1.2s cubic-bezier(0.25, 1, 0.5, 1), 
+              border-color 1.2s cubic-bezier(0.25, 1, 0.5, 1), 
+              box-shadow 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Particle burst effect for theme toggle */
+@keyframes theme-particle-burst {
+  0% {
+    transform: translate(-50%, -50%) scale(1.5);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--tx), var(--ty)) scale(0);
+    opacity: 0;
+  }
+}
+.animate-particle-burst {
+  animation: theme-particle-burst 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-data-packet {
+  animation: data-packet 50s linear infinite;
+}
+
+.animate-data-packet-fast {
+  animation: data-packet 35s linear infinite;
+}
+
+.animate-data-packet-slow {
+  animation: data-packet 70s linear infinite;
+}
+
+.animate-data-packet-delay {
+  animation: data-packet 50s linear infinite;
+  animation-delay: 25s;
+}
+
+@keyframes press-border-pulse {
+  0%, 100% {
+    border-color: var(--color-border);
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  }
+  20% {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-accent), 0 2px 6px -1px rgba(217, 119, 6, 0.2);
+  }
+  35% {
+    border-color: var(--color-border);
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  }
+  50% {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-accent), 0 2px 8px -1px rgba(217, 119, 6, 0.25);
+  }
+  70% {
+    border-color: var(--color-border);
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  }
+  85% {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-accent), 0 2px 6px -1px rgba(217, 119, 6, 0.2);
+  }
+}
+
+.animate-press-border-pulse {
+  animation: press-border-pulse 8s ease-in-out infinite;
 }

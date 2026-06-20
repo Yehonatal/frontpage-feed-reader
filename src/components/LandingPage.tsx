@@ -57,7 +57,51 @@ const MOCK_ARTICLES: MockArticle[] = [
 ];
 
 export function LandingPage() {
-  const { setGuestMode, showToast } = useApp();
+  const { setGuestMode, showToast, preferences, updatePreferences } = useApp();
+  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const updateResolvedTheme = () => {
+      const isDark = document.documentElement.classList.contains("dark");
+      setResolvedTheme(isDark ? "dark" : "light");
+    };
+    
+    updateResolvedTheme();
+    
+    const observer = new MutationObserver(updateResolvedTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"]
+    });
+    
+    return () => observer.disconnect();
+  }, []);
+  interface ThemeParticle {
+    id: number;
+    angle: number;
+    distance: number;
+    size: number;
+    type: "ink" | "spark";
+  }
+
+  const [particles, setParticles] = useState<ThemeParticle[]>([]);
+
+  const triggerThemeBurst = (toTheme: "light" | "dark") => {
+    const newParticles = Array.from({ length: 8 }).map((_, i) => ({
+      id: Date.now() + i,
+      angle: (i * 45) + (Math.random() * 20 - 10),
+      distance: 25 + Math.random() * 30,
+      size: 4 + Math.random() * 6,
+      type: toTheme === "light" ? ("ink" as const) : ("spark" as const),
+    }));
+    setParticles(newParticles);
+    
+    setTimeout(() => {
+      setParticles([]);
+    }, 800);
+  };
+
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
@@ -175,15 +219,85 @@ export function LandingPage() {
   }).format(new Date());
 
   return (
-    <div className="flex flex-col min-h-screen bg-bg-primary text-text-primary relative overflow-x-hidden transition-colors duration-300">
+    <div className="flex flex-col min-h-screen bg-bg-primary text-text-primary relative overflow-x-hidden theme-transition">
       
+
+
       {/* Newspaper Top Bar Header */}
       <header className="border-b border-border bg-bg-secondary/40 backdrop-blur-xs w-full relative z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-4 flex items-center justify-between gap-4">
           <div className="flex items-center flex-shrink-0 select-none">
             <span className="font-serif text-lg font-bold text-accent">አዋሽ</span>
           </div>
+
           <div className="flex items-center gap-3 sm:gap-6">
+            {/* Creative Vintage Theme Toggle Lever */}
+            <div 
+              onClick={() => {
+                const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
+                updatePreferences({ theme: nextTheme });
+                triggerThemeBurst(nextTheme);
+              }}
+              className="flex items-center gap-2 px-2.5 py-1 border border-border/85 bg-bg-secondary/60 rounded-full cursor-pointer hover:border-accent hover:shadow-xs transition-all duration-300 select-none group relative overflow-hidden mr-1 sm:mr-2"
+              title="Toggle Theme: ፀሐይ (Light) / ጨረቃ (Dark)"
+            >
+              {/* Soft decorative vintage metal background */}
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-accent/3 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              
+              {/* Ink drop / star burst particles */}
+              {particles.map((p) => {
+                const rad = (p.angle * Math.PI) / 180;
+                const tx = Math.cos(rad) * p.distance;
+                const ty = Math.sin(rad) * p.distance;
+                return (
+                  <span
+                    key={p.id}
+                    style={{
+                      width: `${p.size}px`,
+                      height: `${p.size}px`,
+                      backgroundColor: p.type === "ink" ? "var(--color-text-primary)" : "var(--color-accent)",
+                      "--tx": `calc(-50% + ${tx}px)`,
+                      "--ty": `calc(-50% + ${ty}px)`,
+                      boxShadow: p.type === "spark" ? "0 0 8px var(--color-accent)" : "none",
+                    } as React.CSSProperties}
+                    className="absolute left-1/2 top-1/2 rounded-full pointer-events-none z-30 animate-particle-burst"
+                  />
+                );
+              })}
+
+              {/* Light / Tsehay Label */}
+              <span className={`font-serif text-[10px] tracking-wide transition-all duration-300 ${
+                resolvedTheme !== "dark" 
+                  ? "text-accent font-semibold scale-105" 
+                  : "text-text-secondary opacity-60"
+              }`}>
+                ፀሐይ
+              </span>
+
+              {/* Vintage Mechanical Slider Track */}
+              <div className="w-9 h-3.5 bg-bg-tertiary rounded-full border border-border/80 p-0.5 relative transition-colors duration-300">
+                <div 
+                  className={`absolute top-[1.5px] w-2.5 h-2.5 rounded-full bg-accent border border-accent/80 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+                    resolvedTheme === "dark" 
+                      ? "left-[22px] rotate-180 shadow-[0_0_8px_var(--color-accent)]" 
+                      : "left-[2px] shadow-xs"
+                  }`}
+                >
+                  {/* Vintage dial notch */}
+                  <div className="w-[1px] h-1.5 bg-bg-primary mx-auto my-px opacity-60" />
+                </div>
+              </div>
+
+              {/* Dark / Chereqa Label */}
+              <span className={`font-serif text-[10px] tracking-wide transition-all duration-300 ${
+                resolvedTheme === "dark" 
+                  ? "text-accent font-semibold scale-105" 
+                  : "text-text-secondary opacity-60"
+              }`}>
+                ጨረቃ
+              </span>
+            </div>
+
             <button
               onClick={() => {
                 setAuthMode("signin");
@@ -210,7 +324,7 @@ export function LandingPage() {
       <main className="max-w-7xl mx-auto w-full px-6 md:px-8 py-10 flex flex-col gap-8 relative z-10">
         
         {/* Print Masthead Block */}
-        <div className="border-t-4 border-b-4 border-text-primary border-double py-6 text-center select-none">
+        <div className="border-t-4 border-b-4 border-text-primary border-double py-6 text-center select-none relative z-20">
           <div className="flex justify-between items-center text-[10px] uppercase font-bold tracking-wider text-text-secondary px-2">
             <div>VOL. I — NO. IV</div>
             <div className="hidden md:block">FIDEL TOOLS PRINT EDITION</div>
@@ -229,10 +343,10 @@ export function LandingPage() {
         </div>
 
         {/* Newspaper Column Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 border-b border-border pb-12">
-          
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 border-b border-border pb-12 relative overflow-visible">
+
           {/* Left Column: Manifesto (5 cols) */}
-          <div className="lg:col-span-5 flex flex-col gap-6 lg:pr-8 lg:border-r border-border">
+          <div className="lg:col-span-5 flex flex-col gap-6 lg:pr-8 lg:border-r border-border relative z-10 overflow-visible">
             <div className="text-xs font-bold text-accent uppercase tracking-wider">EDITORIAL COMMENTARY</div>
             
             <h2 className="font-serif text-2xl md:text-3xl font-bold leading-tight">
@@ -277,8 +391,8 @@ export function LandingPage() {
           </div>
 
           {/* Right Column: Interactive Press Simulator (7 cols) */}
-          <div className="lg:col-span-7 flex flex-col gap-6 lg:pl-4">
-            <div className="flex items-center justify-between">
+          <div className="lg:col-span-7 flex flex-col gap-6 lg:pl-4 relative overflow-visible">
+            <div className="flex items-center justify-between relative z-20">
               <div className="text-xs font-bold text-accent uppercase tracking-wider">THE PRESS IN ACTION</div>
               
               {/* Tab Selector */}
@@ -310,8 +424,68 @@ export function LandingPage() {
               </div>
             </div>
 
-            {/* Simulated Desktop Container */}
-            <div className="border border-text-primary rounded overflow-hidden flex flex-col h-[400px] bg-bg-secondary/20 shadow-md">
+
+
+            <div className="relative w-full h-[400px] overflow-visible">
+              {/* Awash Basin Tributaries — dark mode only */}
+              <div className="absolute inset-0 pointer-events-none hidden dark:block z-0 overflow-visible">
+                <svg className="w-full h-full overflow-visible" viewBox="0 0 800 400" preserveAspectRatio="none" fill="none">
+                  {/* Static trace lines with 45/90 degree bends starting from viewport edge */}
+                  {/* From top */}
+                  <path d="M 120 -2000 L 120 -80 L 250 -30 L 250 0" stroke="var(--color-accent)" strokeWidth="1.5" strokeOpacity="0.22" />
+                  <path d="M 550 -2000 L 550 0" stroke="var(--color-accent)" strokeWidth="1.5" strokeOpacity="0.22" />
+                  <path d="M 780 -2000 L 780 -80 L 680 -30 L 680 0" stroke="var(--color-accent)" strokeWidth="1.5" strokeOpacity="0.22" />
+
+                  {/* From left */}
+                  <path d="M -2000 50 L -70 50 L -30 100 L 0 100" stroke="var(--color-accent)" strokeWidth="1.5" strokeOpacity="0.22" />
+                  <path d="M -2000 200 L 0 200" stroke="var(--color-accent)" strokeWidth="2.5" strokeOpacity="0.28" />
+                  <path d="M -2000 350 L -70 350 L -30 300 L 0 300" stroke="var(--color-accent)" strokeWidth="1.5" strokeOpacity="0.22" />
+
+                  {/* From right */}
+                  <path d="M 2000 100 L 870 100 L 830 150 L 800 150" stroke="var(--color-accent)" strokeWidth="1.5" strokeOpacity="0.22" />
+                  <path d="M 2000 330 L 870 330 L 830 280 L 800 280" stroke="var(--color-accent)" strokeWidth="1.5" strokeOpacity="0.22" />
+
+                  {/* From bottom */}
+                  <path d="M 180 2000 L 180 480 L 300 440 L 300 400" stroke="var(--color-accent)" strokeWidth="1.5" strokeOpacity="0.22" />
+                  <path d="M 720 2000 L 720 480 L 600 440 L 600 400" stroke="var(--color-accent)" strokeWidth="1.5" strokeOpacity="0.22" />
+
+                  {/* Flowing data packets */}
+                  <path d="M 120 -2000 L 120 -80 L 250 -30 L 250 0" stroke="var(--color-accent)" strokeOpacity="0.85" strokeWidth="2.5" strokeDasharray="20 180" className="animate-data-packet-fast" />
+                  <path d="M 550 -2000 L 550 0" stroke="var(--color-accent)" strokeOpacity="0.85" strokeWidth="2.5" strokeDasharray="20 180" className="animate-data-packet" />
+                  <path d="M 780 -2000 L 780 -80 L 680 -30 L 680 0" stroke="var(--color-accent)" strokeOpacity="0.85" strokeWidth="2.5" strokeDasharray="30 270" className="animate-data-packet-slow" />
+
+                  <path d="M -2000 50 L -70 50 L -30 100 L 0 100" stroke="var(--color-accent)" strokeOpacity="0.85" strokeWidth="2.5" strokeDasharray="20 180" className="animate-data-packet" />
+                  <path d="M -2000 200 L 0 200" stroke="var(--color-accent)" strokeOpacity="0.85" strokeWidth="4" strokeDasharray="30 270" className="animate-data-packet-fast" />
+                  <path d="M -2000 350 L -70 350 L -30 300 L 0 300" stroke="var(--color-accent)" strokeOpacity="0.85" strokeWidth="2.5" strokeDasharray="20 180" className="animate-data-packet-delay" />
+
+                  <path d="M 2000 100 L 870 100 L 830 150 L 800 150" stroke="var(--color-accent)" strokeOpacity="0.85" strokeWidth="2.5" strokeDasharray="30 270" className="animate-data-packet-slow" />
+                  <path d="M 2000 330 L 870 330 L 830 280 L 800 280" stroke="var(--color-accent)" strokeOpacity="0.85" strokeWidth="2.5" strokeDasharray="20 180" className="animate-data-packet" />
+
+                  <path d="M 180 2000 L 180 480 L 300 440 L 300 400" stroke="var(--color-accent)" strokeOpacity="0.85" strokeWidth="3" strokeDasharray="20 180" className="animate-data-packet-delay" />
+                  <path d="M 720 2000 L 720 480 L 600 440 L 600 400" stroke="var(--color-accent)" strokeOpacity="0.85" strokeWidth="3" strokeDasharray="30 270" className="animate-data-packet" />
+                </svg>
+
+                {/* Feed Source Labels */}
+                {/* Top labels */}
+                <span className="absolute font-mono text-[9px] tracking-[0.15em] uppercase text-accent opacity-70" style={{ left: '31.25%', top: '-24px', transform: 'translateX(-50%)', whiteSpace: 'nowrap' }}>Hacker News</span>
+                <span className="absolute font-mono text-[9px] tracking-[0.15em] uppercase text-accent opacity-70" style={{ left: '68.75%', top: '-24px', transform: 'translateX(-50%)', whiteSpace: 'nowrap' }}>Substack</span>
+                <span className="absolute font-mono text-[9px] tracking-[0.15em] uppercase text-accent opacity-70" style={{ left: '85.0%', top: '-24px', transform: 'translateX(-50%)', whiteSpace: 'nowrap' }}>The Verge</span>
+
+                {/* Left labels */}
+                <span className="absolute font-mono text-[9px] tracking-[0.15em] uppercase text-accent opacity-70" style={{ left: '-32px', top: '100px', transform: 'translate(-50%, -50%) rotate(-90deg)', transformOrigin: 'center center', whiteSpace: 'nowrap' }}>TechCrunch</span>
+                <span className="absolute font-mono text-[10px] tracking-[0.2em] uppercase text-accent opacity-90 font-semibold" style={{ left: '-32px', top: '200px', transform: 'translate(-50%, -50%) rotate(-90deg)', transformOrigin: 'center center', whiteSpace: 'nowrap' }}>RSS · Atom</span>
+                <span className="absolute font-mono text-[9px] tracking-[0.15em] uppercase text-accent opacity-70" style={{ left: '-32px', top: '300px', transform: 'translate(-50%, -50%) rotate(-90deg)', transformOrigin: 'center center', whiteSpace: 'nowrap' }}>Lobste.rs</span>
+
+                {/* Right labels */}
+                <span className="absolute font-mono text-[9px] tracking-[0.15em] uppercase text-accent opacity-70" style={{ right: '-32px', top: '150px', transform: 'translate(50%, -50%) rotate(90deg)', transformOrigin: 'center center', whiteSpace: 'nowrap' }}>Stratechery</span>
+                <span className="absolute font-mono text-[9px] tracking-[0.15em] uppercase text-accent opacity-70" style={{ right: '-32px', top: '280px', transform: 'translate(50%, -50%) rotate(90deg)', transformOrigin: 'center center', whiteSpace: 'nowrap' }}>Newsletters</span>
+
+                {/* Bottom labels */}
+                <span className="absolute font-mono text-[9px] tracking-[0.15em] uppercase text-accent opacity-70" style={{ left: '37.5%', bottom: '-22px', transform: 'translateX(-50%)', whiteSpace: 'nowrap' }}>Ghost Blog</span>
+                <span className="absolute font-mono text-[9px] tracking-[0.15em] uppercase text-accent opacity-70" style={{ left: '75.0%', bottom: '-22px', transform: 'translateX(-50%)', whiteSpace: 'nowrap' }}>Newsletters</span>
+              </div>
+
+              <div className="border rounded overflow-hidden flex flex-col h-full bg-bg-secondary/20 relative z-10 animate-press-border-pulse">
               
               {/* Top simulation window chrome */}
               <div className="px-4 py-2.5 border-b border-border bg-bg-secondary flex items-center justify-between text-xs text-text-secondary">
@@ -320,7 +494,7 @@ export function LandingPage() {
                   <span className="w-2.5 h-2.5 rounded-full bg-border"></span>
                   <span className="w-2.5 h-2.5 rounded-full bg-border"></span>
                 </div>
-                <span className="font-mono text-[9px] uppercase tracking-widest">FRONTPAGE PRESS ENGINE</span>
+                <span className="font-mono text-[9px] uppercase tracking-widest">AWASH PRESS ENGINE</span>
                 <div className="flex items-center gap-2 border border-border rounded p-0.5 bg-bg-primary">
                   <button
                     onClick={() => setDemoTheme("light")}
@@ -481,9 +655,10 @@ export function LandingPage() {
             </div>
           </div>
         </div>
+      </div>
 
         {/* Feature Specs: Minimalist Grid Layout */}
-        <section className="py-12 border-b border-border">
+        <section className="py-12 border-b border-border relative z-20">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="flex flex-col gap-2.5">
               <div className="text-xs font-bold uppercase tracking-wider text-accent flex items-center gap-2">

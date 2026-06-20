@@ -134,7 +134,7 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 const DEFAULT_PREFERENCES: UserPreferences = {
   layout: "standard",
   refreshInterval: 3600,
-  theme: "light",
+  theme: "system",
   fontSize: "medium",
   lineHeight: "normal",
   fontFamily: "sans",
@@ -233,14 +233,37 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       window.addEventListener("online", handleOnline);
       window.addEventListener("offline", handleOffline);
 
+      // Migrate legacy frontpage_ keys to awash_ keys
+      try {
+        const keysToMigrate = [
+          "ai_config",
+          "offline_queue",
+          "guest_mode",
+          "guest_categories",
+          "guest_feeds",
+          "guest_preferences",
+          "guest_bookmarks",
+          "guest_read_state",
+          "guest_cached_items"
+        ];
+        keysToMigrate.forEach(k => {
+          const oldKey = "frontpage_" + k;
+          const newKey = "awash_" + k;
+          const val = localStorage.getItem(oldKey);
+          if (val !== null && localStorage.getItem(newKey) === null) {
+            localStorage.setItem(newKey, val);
+          }
+        });
+      } catch (e) {}
+
       // Load AI Config (always local storage)
-      const storedAI = safeStorage.getItem("frontpage_ai_config");
+      const storedAI = safeStorage.getItem("awash_ai_config");
       if (storedAI) {
         setAiConfig(JSON.parse(storedAI));
       }
 
       // Load offline queue
-      const storedQueue = safeStorage.getItem("frontpage_offline_queue");
+      const storedQueue = safeStorage.getItem("awash_offline_queue");
       if (storedQueue) {
         setOfflineQueue(JSON.parse(storedQueue));
       }
@@ -283,7 +306,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       loadCloudData();
     } else {
       // Check if user was in guest mode
-      const savedGuest = safeStorage.getItem("frontpage_guest_mode") === "true";
+      const savedGuest = safeStorage.getItem("awash_guest_mode") === "true";
       if (savedGuest) {
         setIsGuest(true);
         loadGuestData();
@@ -360,11 +383,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       let guestRead: string[] = [];
 
       // Check if guest categories exist, if not, generate from sample-feeds
-      const savedCats = safeStorage.getItem("frontpage_guest_categories");
-      const savedFeeds = safeStorage.getItem("frontpage_guest_feeds");
-      const savedPrefs = safeStorage.getItem("frontpage_guest_preferences");
-      const savedBookmarks = safeStorage.getItem("frontpage_guest_bookmarks");
-      const savedRead = safeStorage.getItem("frontpage_guest_read_state");
+      const savedCats = safeStorage.getItem("awash_guest_categories");
+      const savedFeeds = safeStorage.getItem("awash_guest_feeds");
+      const savedPrefs = safeStorage.getItem("awash_guest_preferences");
+      const savedBookmarks = safeStorage.getItem("awash_guest_bookmarks");
+      const savedRead = safeStorage.getItem("awash_guest_read_state");
 
       if (savedCats && savedFeeds) {
         guestCats = JSON.parse(savedCats);
@@ -390,8 +413,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           }))
         );
 
-        safeStorage.setItem("frontpage_guest_categories", JSON.stringify(guestCats));
-        safeStorage.setItem("frontpage_guest_feeds", JSON.stringify(guestFeeds));
+        safeStorage.setItem("awash_guest_categories", JSON.stringify(guestCats));
+        safeStorage.setItem("awash_guest_feeds", JSON.stringify(guestFeeds));
       }
 
       if (savedPrefs) guestPrefs = JSON.parse(savedPrefs);
@@ -418,7 +441,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     bookmarkList: string[]
   ) => {
     // Check if we have cached items
-    const cachedItemsStr = safeStorage.getItem("frontpage_guest_cached_items");
+    const cachedItemsStr = safeStorage.getItem("awash_guest_cached_items");
     let cachedItems: FeedItem[] = [];
 
     if (cachedItemsStr) {
@@ -470,17 +493,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       });
 
       setItems(allItems);
-      safeStorage.setItem("frontpage_guest_cached_items", JSON.stringify(allItems));
+      safeStorage.setItem("awash_guest_cached_items", JSON.stringify(allItems));
     }
   };
 
   const filterGuestItems = () => {
-    const cachedItemsStr = safeStorage.getItem("frontpage_guest_cached_items");
+    const cachedItemsStr = safeStorage.getItem("awash_guest_cached_items");
     if (!cachedItemsStr) return;
 
     let allItems: FeedItem[] = JSON.parse(cachedItemsStr);
-    const readList = JSON.parse(safeStorage.getItem("frontpage_guest_read_state") || "[]") as string[];
-    const bookmarkList = JSON.parse(safeStorage.getItem("frontpage_guest_bookmarks") || "[]") as string[];
+    const readList = JSON.parse(safeStorage.getItem("awash_guest_read_state") || "[]") as string[];
+    const bookmarkList = JSON.parse(safeStorage.getItem("awash_guest_bookmarks") || "[]") as string[];
 
     // Map state
     allItems = allItems.map((item) => ({
@@ -521,15 +544,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const setGuestMode = (val: boolean) => {
     setIsGuest(val);
     if (val) {
-      safeStorage.setItem("frontpage_guest_mode", "true");
+      safeStorage.setItem("awash_guest_mode", "true");
     } else {
-      safeStorage.removeItem("frontpage_guest_mode");
+      safeStorage.removeItem("awash_guest_mode");
       // Clear guest states from localstorage
-      safeStorage.removeItem("frontpage_guest_categories");
-      safeStorage.removeItem("frontpage_guest_feeds");
-      safeStorage.removeItem("frontpage_guest_cached_items");
-      safeStorage.removeItem("frontpage_guest_bookmarks");
-      safeStorage.removeItem("frontpage_guest_read_state");
+      safeStorage.removeItem("awash_guest_categories");
+      safeStorage.removeItem("awash_guest_feeds");
+      safeStorage.removeItem("awash_guest_cached_items");
+      safeStorage.removeItem("awash_guest_bookmarks");
+      safeStorage.removeItem("awash_guest_read_state");
       setFeeds([]);
       setCategories([]);
       setItems([]);
@@ -547,11 +570,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
     const updated = [...offlineQueue, newAction];
     setOfflineQueue(updated);
-    safeStorage.setItem("frontpage_offline_queue", JSON.stringify(updated));
+    safeStorage.setItem("awash_offline_queue", JSON.stringify(updated));
   };
 
   const triggerOfflineSync = async () => {
-    const queue = JSON.parse(safeStorage.getItem("frontpage_offline_queue") || "[]") as OfflineAction[];
+    const queue = JSON.parse(safeStorage.getItem("awash_offline_queue") || "[]") as OfflineAction[];
     if (queue.length === 0 || !navigator.onLine) return;
 
     console.log(`Replaying ${queue.length} offline actions...`);
@@ -577,7 +600,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     // Clear queue
     setOfflineQueue([]);
-    safeStorage.removeItem("frontpage_offline_queue");
+    safeStorage.removeItem("awash_offline_queue");
   };
 
   // Operations
@@ -611,7 +634,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
         const updatedFeeds = [...feeds, newFeed];
         setFeeds(updatedFeeds);
-        safeStorage.setItem("frontpage_guest_feeds", JSON.stringify(updatedFeeds));
+        safeStorage.setItem("awash_guest_feeds", JSON.stringify(updatedFeeds));
 
         // Insert feed items
         const newItems: FeedItem[] = (data.items || []).map((item: any, idx: number) => ({
@@ -630,9 +653,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           isBookmarked: false,
         }));
 
-        const cachedItems = JSON.parse(safeStorage.getItem("frontpage_guest_cached_items") || "[]") as FeedItem[];
+        const cachedItems = JSON.parse(safeStorage.getItem("awash_guest_cached_items") || "[]") as FeedItem[];
         const updatedItems = [...newItems, ...cachedItems];
-        safeStorage.setItem("frontpage_guest_cached_items", JSON.stringify(updatedItems));
+        safeStorage.setItem("awash_guest_cached_items", JSON.stringify(updatedItems));
         
         filterGuestItems();
         return newFeed;
@@ -663,12 +686,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (isGuest) {
       const updated = feeds.filter((f) => f.id !== feedId);
       setFeeds(updated);
-      safeStorage.setItem("frontpage_guest_feeds", JSON.stringify(updated));
+      safeStorage.setItem("awash_guest_feeds", JSON.stringify(updated));
 
       // Clean up cached items
-      const cachedItems = JSON.parse(safeStorage.getItem("frontpage_guest_cached_items") || "[]") as FeedItem[];
+      const cachedItems = JSON.parse(safeStorage.getItem("awash_guest_cached_items") || "[]") as FeedItem[];
       const remainingItems = cachedItems.filter((i) => i.feedId !== feedId);
-      safeStorage.setItem("frontpage_guest_cached_items", JSON.stringify(remainingItems));
+      safeStorage.setItem("awash_guest_cached_items", JSON.stringify(remainingItems));
       
       filterGuestItems();
     } else {
@@ -682,7 +705,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (isGuest) {
       const updated = feeds.map((f) => (f.id === feedId ? { ...f, ...updates } : f));
       setFeeds(updated);
-      safeStorage.setItem("frontpage_guest_feeds", JSON.stringify(updated));
+      safeStorage.setItem("awash_guest_feeds", JSON.stringify(updated));
       filterGuestItems();
     } else {
       await fetch(`/api/feeds/${feedId}`, {
@@ -706,7 +729,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       };
       const updated = [...categories, newCat];
       setCategories(updated);
-      safeStorage.setItem("frontpage_guest_categories", JSON.stringify(updated));
+      safeStorage.setItem("awash_guest_categories", JSON.stringify(updated));
       return newCat;
     } else {
       const res = await fetch("/api/categories", {
@@ -724,14 +747,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (isGuest) {
       const updatedCats = categories.filter((c) => c.id !== categoryId);
       setCategories(updatedCats);
-      safeStorage.setItem("frontpage_guest_categories", JSON.stringify(updatedCats));
+      safeStorage.setItem("awash_guest_categories", JSON.stringify(updatedCats));
 
       // Uncategorize feeds
       const updatedFeeds = feeds.map((f) =>
         f.categoryId === categoryId ? { ...f, categoryId: null } : f
       );
       setFeeds(updatedFeeds);
-      safeStorage.setItem("frontpage_guest_feeds", JSON.stringify(updatedFeeds));
+      safeStorage.setItem("awash_guest_feeds", JSON.stringify(updatedFeeds));
       filterGuestItems();
     } else {
       await fetch(`/api/categories/${categoryId}`, { method: "DELETE" });
@@ -747,7 +770,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (isGuest) {
       const updated = categories.map((c) => (c.id === categoryId ? { ...c, name } : c));
       setCategories(updated);
-      safeStorage.setItem("frontpage_guest_categories", JSON.stringify(updated));
+      safeStorage.setItem("awash_guest_categories", JSON.stringify(updated));
     } else {
       await fetch(`/api/categories/${categoryId}`, {
         method: "PATCH",
@@ -763,7 +786,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const reorderCategories = async (orderedCats: Category[]) => {
     setCategories(orderedCats);
     if (isGuest) {
-      safeStorage.setItem("frontpage_guest_categories", JSON.stringify(orderedCats));
+      safeStorage.setItem("awash_guest_categories", JSON.stringify(orderedCats));
     } else {
       await fetch("/api/categories", {
         method: "PUT",
@@ -780,14 +803,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     );
 
     if (isGuest) {
-      const readList = JSON.parse(safeStorage.getItem("frontpage_guest_read_state") || "[]") as string[];
+      const readList = JSON.parse(safeStorage.getItem("awash_guest_read_state") || "[]") as string[];
       let updatedList = [];
       if (isRead) {
         updatedList = [...readList, itemId];
       } else {
         updatedList = readList.filter((id) => id !== itemId);
       }
-      safeStorage.setItem("frontpage_guest_read_state", JSON.stringify(updatedList));
+      safeStorage.setItem("awash_guest_read_state", JSON.stringify(updatedList));
       filterGuestItems();
     } else {
       if (!isOnline) {
@@ -809,14 +832,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     );
 
     if (isGuest) {
-      const bookmarkList = JSON.parse(safeStorage.getItem("frontpage_guest_bookmarks") || "[]") as string[];
+      const bookmarkList = JSON.parse(safeStorage.getItem("awash_guest_bookmarks") || "[]") as string[];
       let updatedList = [];
       if (isBookmarked) {
         updatedList = [...bookmarkList, itemId];
       } else {
         updatedList = bookmarkList.filter((id) => id !== itemId);
       }
-      safeStorage.setItem("frontpage_guest_bookmarks", JSON.stringify(updatedList));
+      safeStorage.setItem("awash_guest_bookmarks", JSON.stringify(updatedList));
       filterGuestItems();
     } else {
       if (!isOnline) {
@@ -846,7 +869,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     );
 
     if (isGuest) {
-      const readList = JSON.parse(safeStorage.getItem("frontpage_guest_read_state") || "[]") as string[];
+      const readList = JSON.parse(safeStorage.getItem("awash_guest_read_state") || "[]") as string[];
       const matchItemIds = items
         .filter((item) => {
           let match = true;
@@ -860,7 +883,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         .map((item) => item.id);
 
       const updated = Array.from(new Set([...readList, ...matchItemIds]));
-      safeStorage.setItem("frontpage_guest_read_state", JSON.stringify(updated));
+      safeStorage.setItem("awash_guest_read_state", JSON.stringify(updated));
       filterGuestItems();
     } else {
       await fetch("/api/items", {
@@ -879,8 +902,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         // Refresh guest items
         const targetFeeds = feedId ? feeds.filter((f) => f.id === feedId) : feeds;
         const allItems: FeedItem[] = [];
-        const readList = JSON.parse(safeStorage.getItem("frontpage_guest_read_state") || "[]") as string[];
-        const bookmarkList = JSON.parse(safeStorage.getItem("frontpage_guest_bookmarks") || "[]") as string[];
+        const readList = JSON.parse(safeStorage.getItem("awash_guest_read_state") || "[]") as string[];
+        const bookmarkList = JSON.parse(safeStorage.getItem("awash_guest_bookmarks") || "[]") as string[];
 
         for (const f of targetFeeds) {
           try {
@@ -909,7 +932,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           }
         }
 
-        const cachedItems = JSON.parse(safeStorage.getItem("frontpage_guest_cached_items") || "[]") as FeedItem[];
+        const cachedItems = JSON.parse(safeStorage.getItem("awash_guest_cached_items") || "[]") as FeedItem[];
         // Filter out old items from refreshed feeds to avoid duplicates, then prepend new ones
         const refreshedFeedIds = targetFeeds.map((f) => f.id);
         const filteredCached = cachedItems.filter((i) => !refreshedFeedIds.includes(i.feedId));
@@ -922,14 +945,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           return dateB - dateA;
         });
 
-        safeStorage.setItem("frontpage_guest_cached_items", JSON.stringify(merged));
+        safeStorage.setItem("awash_guest_cached_items", JSON.stringify(merged));
         
         // Update last fetch times on feeds
         const updatedFeeds = feeds.map((f) =>
           refreshedFeedIds.includes(f.id) ? { ...f, lastFetchTime: new Date().toISOString() } : f
         );
         setFeeds(updatedFeeds);
-        safeStorage.setItem("frontpage_guest_feeds", JSON.stringify(updatedFeeds));
+        safeStorage.setItem("awash_guest_feeds", JSON.stringify(updatedFeeds));
 
         filterGuestItems();
       } else {
@@ -959,7 +982,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setPreferences(updated);
 
     if (isGuest) {
-      safeStorage.setItem("frontpage_guest_preferences", JSON.stringify(updated));
+      safeStorage.setItem("awash_guest_preferences", JSON.stringify(updated));
     } else {
       await fetch("/api/preferences", {
         method: "PUT",
@@ -972,9 +995,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const saveAIConfig = (config: AIConfig | null) => {
     setAiConfig(config);
     if (config) {
-      safeStorage.setItem("frontpage_ai_config", JSON.stringify(config));
+      safeStorage.setItem("awash_ai_config", JSON.stringify(config));
     } else {
-      safeStorage.removeItem("frontpage_ai_config");
+      safeStorage.removeItem("awash_ai_config");
     }
   };
 
